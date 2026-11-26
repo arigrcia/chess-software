@@ -29,4 +29,10 @@ public class MoveValidatorTest {
     void opponentPieceShouldNotBeMovable() {
         assertThat(validator.isValid(Move.of("e7", "e5"))).isFalse();
     }
+
+    @Test
+    @DisplayName("No se puede capturar una pieza del propio color")
+    void ownPieceShouldNotBeCaptured() {
+        assertThat(validator.isValid(Move.of("a1", "a2"))).isFalse();
+    }
 }
