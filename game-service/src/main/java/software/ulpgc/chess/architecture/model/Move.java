@@ -17,6 +17,14 @@ public record Move(Square from, Square to) {
         return new Move(Square.of(from), Square.of(to));
     }
 
+    public int fileDistance() {
+        return Math.abs(to.fileIndex() - from.fileIndex());
+    }
+
+    public int rankDistance() {
+        return Math.abs(to.rankIndex() - from.rankIndex());
+    }
+
     @Override
     public String toString() {
         return from.value() + to.value();
