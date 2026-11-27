@@ -15,6 +15,6 @@ public record KnightMovementRule(Position position) implements Rule {
     }
 
     private boolean isKnightJump(Move move) {
-        return move.fileDistance() + move.rankDistance() == 3;
+        return move.fileDistance() * move.rankDistance() == 2;
     }
 }
