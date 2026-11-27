@@ -13,7 +13,8 @@ public class MoveValidator {
                 new NoMoveFromEmptySquareRule(position),
                 new OnlyMoveOwnPiecesRule(position),
                 new NoCaptureOfOwnPiecesRule(position),
-                new KnightMovementRule(position)
+                new KnightMovementRule(position),
+                new KingMovementRule(position)
         );
     }
 
