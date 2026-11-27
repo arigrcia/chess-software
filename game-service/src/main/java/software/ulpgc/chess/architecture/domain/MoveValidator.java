@@ -12,7 +12,8 @@ public class MoveValidator {
         this.rules = List.of(
                 new NoMoveFromEmptySquareRule(position),
                 new OnlyMoveOwnPiecesRule(position),
-                new NoCaptureOfOwnPiecesRule(position)
+                new NoCaptureOfOwnPiecesRule(position),
+                new KnightMovementRule(position)
         );
     }
 
