@@ -10,7 +10,7 @@ public record RookMovementRule(Position position) implements Rule {
     public boolean check(Move move) {
         return position.board().pieceAt(move.from())
                 .filter(Piece::isRook)
-                .map(rook -> isStraightLine(move))
+                .map(rook -> isStraightLine(move) && position.board().isPathClear(move.from(), move.to()))
                 .orElse(true);
     }
 

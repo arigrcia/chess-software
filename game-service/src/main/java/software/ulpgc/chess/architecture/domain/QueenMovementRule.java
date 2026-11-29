@@ -10,7 +10,7 @@ public record QueenMovementRule(Position position) implements Rule {
     public boolean check(Move move) {
         return position.board().pieceAt(move.from())
                 .filter(Piece::isQueen)
-                .map(queen -> isStraightLineOrDiagonal(move))
+                .map(queen -> isStraightLineOrDiagonal(move) && position.board().isPathClear(move.from(), move.to()))
                 .orElse(true);
     }
 

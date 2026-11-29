@@ -10,7 +10,7 @@ public record BishopMovementRule(Position position) implements Rule {
     public boolean check(Move move) {
         return position.board().pieceAt(move.from())
                 .filter(Piece::isBishop)
-                .map(bishop -> isDiagonal(move))
+                .map(bishop -> isDiagonal(move) && position.board().isPathClear(move.from(), move.to()))
                 .orElse(true);
     }
 
