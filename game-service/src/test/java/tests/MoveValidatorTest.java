@@ -35,4 +35,22 @@ public class MoveValidatorTest {
     void ownPieceShouldNotBeCaptured() {
         assertThat(validator.isValid(Move.of("a1", "a2"))).isFalse();
     }
+
+    @Test
+    @DisplayName("La torre no puede saltar por encima de otras piezas")
+    void rookShouldNotJumpOverPieces() {
+        assertThat(validator.isValid(Move.of("a1", "a3"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("El alfil no puede saltar por encima de otras piezas")
+    void bishopShouldNotJumpOverPieces() {
+        assertThat(validator.isValid(Move.of("c1", "e3"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("La dama no puede saltar por encima de otras piezas")
+    void queenShouldNotJumpOverPieces() {
+        assertThat(validator.isValid(Move.of("d1", "d3"))).isFalse();
+    }
 }
