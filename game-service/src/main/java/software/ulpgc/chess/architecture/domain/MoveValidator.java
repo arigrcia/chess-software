@@ -15,7 +15,8 @@ public class MoveValidator {
                 new NoCaptureOfOwnPiecesRule(position),
                 new KnightMovementRule(position),
                 new KingMovementRule(position),
-                new RookMovementRule(position)
+                new RookMovementRule(position),
+                new BishopMovementRule(position)
         );
     }
 
