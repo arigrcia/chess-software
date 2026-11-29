@@ -4,17 +4,15 @@ import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.board.Piece;
 
-public record KingMovementRule(Position position) implements Rule {
+public record KingMovementRule(Position position) implements PieceMovementRule {
 
     @Override
-    public boolean check(Move move) {
-        return position.board().pieceAt(move.from())
-                .filter(Piece::isKing)
-                .map(king -> isOneStep(move))
-                .orElse(true);
+    public boolean appliesTo(Piece piece) {
+        return piece.isKing();
     }
 
-    private boolean isOneStep(Move move) {
+    @Override
+    public boolean followsPattern(Move move) {
         return Math.max(move.fileDistance(), move.rankDistance()) == 1;
     }
 }

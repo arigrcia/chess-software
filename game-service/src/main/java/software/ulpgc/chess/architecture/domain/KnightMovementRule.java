@@ -4,17 +4,15 @@ import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.board.Piece;
 
-public record KnightMovementRule(Position position) implements Rule {
+public record KnightMovementRule(Position position) implements PieceMovementRule {
 
     @Override
-    public boolean check(Move move) {
-        return position.board().pieceAt(move.from())
-                .filter(Piece::isKnight)
-                .map(knight -> isKnightJump(move))
-                .orElse(true);
+    public boolean appliesTo(Piece piece) {
+        return piece.isKnight();
     }
 
-    private boolean isKnightJump(Move move) {
+    @Override
+    public boolean followsPattern(Move move) {
         return move.fileDistance() * move.rankDistance() == 2;
     }
 }

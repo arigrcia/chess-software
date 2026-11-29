@@ -25,6 +25,14 @@ public record Move(Square from, Square to) {
         return Math.abs(to.rankIndex() - from.rankIndex());
     }
 
+    public boolean isStraight() {
+        return fileDistance() == 0 || rankDistance() == 0;
+    }
+
+    public boolean isDiagonal() {
+        return fileDistance() == rankDistance();
+    }
+
     @Override
     public String toString() {
         return from.value() + to.value();
