@@ -8,6 +8,7 @@ import software.ulpgc.chess.architecture.model.Board;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.State;
+import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,5 +67,21 @@ public class PawnMovementRuleTest {
     @DisplayName("La regla no afecta a las piezas que no son peones")
     void ruleShouldIgnoreOtherPieces() {
         assertThat(rule.check(Move.of("g1", "f3"))).isTrue();
+    }
+
+    @Test
+    @DisplayName("El peón no puede avanzar dos casillas si hay una pieza delante")
+    void pawnShouldNotJumpOverPieceInDoubleStep() {
+        Board board = Board.startingPosition().with(Square.of("e3"), Piece.BlackKnight);
+        Rule rule = new PawnMovementRule(new Position(board, State.initial()));
+        assertThat(rule.check(Move.of("e2", "e4"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("El peón no puede capturar hacia delante")
+    void pawnShouldNotCaptureForward() {
+        Board board = Board.startingPosition().with(Square.of("e3"), Piece.BlackKnight);
+        Rule rule = new PawnMovementRule(new Position(board, State.initial()));
+        assertThat(rule.check(Move.of("e2", "e3"))).isFalse();
     }
 }
