@@ -16,7 +16,7 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
 
     @Override
     public boolean followsPattern(Move move) {
-        return move.fileDistance() == 0 && (isSingleStep(move) || isDoubleStep(move));
+        return move.fileDistance() == 0 && (isSingleStep(move) || isDoubleStep(move)) && isFreeAhead(move);
     }
 
     private boolean isSingleStep(Move move) {
@@ -25,6 +25,11 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
 
     private boolean isDoubleStep(Move move) {
         return forwardSteps(move) == 2 && isOnStartingRank(move.from());
+    }
+
+    private boolean isFreeAhead(Move move) {
+        return position.board().isPathClear(move.from(), move.to())
+                && position.board().pieceAt(move.to()).isEmpty();
     }
 
     private int forwardSteps(Move move) {
