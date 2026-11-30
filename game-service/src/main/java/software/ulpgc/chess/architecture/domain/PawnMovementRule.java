@@ -16,7 +16,15 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
 
     @Override
     public boolean followsPattern(Move move) {
+        return isAdvance(move) || isDiagonalCapture(move);
+    }
+
+    private boolean isAdvance(Move move) {
         return move.fileDistance() == 0 && (isSingleStep(move) || isDoubleStep(move)) && isFreeAhead(move);
+    }
+
+    private boolean isDiagonalCapture(Move move) {
+        return move.fileDistance() == 1 && isSingleStep(move) && position.board().pieceAt(move.to()).isPresent();
     }
 
     private boolean isSingleStep(Move move) {
