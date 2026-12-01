@@ -1,6 +1,10 @@
 package software.ulpgc.chess.architecture.model.board;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public enum Piece {
     WhitePawn('P'),
@@ -16,6 +20,13 @@ public enum Piece {
     BlackQueen('q'),
     BlackKing('k');
 
+    private static final Map<Character, Piece> BY_SYMBOL;
+
+    static {
+        BY_SYMBOL = Arrays.stream(values())
+                .collect(Collectors.toUnmodifiableMap(Piece::symbol, Function.identity()));
+    }
+
     private final char symbol;
 
     Piece(char symbol) {
@@ -27,9 +38,7 @@ public enum Piece {
     }
 
     public static Piece of(char symbol) {
-        return Arrays.stream(Piece.values())
-                .filter(piece -> piece.symbol == symbol)
-                .findFirst()
+        return Optional.ofNullable(BY_SYMBOL.get(symbol))
                 .orElseThrow(() -> new IllegalArgumentException("Invalid piece: " + symbol));
     }
 
