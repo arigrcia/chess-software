@@ -7,6 +7,8 @@ import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.State;
 import software.ulpgc.chess.architecture.model.board.Color;
+import software.ulpgc.chess.architecture.model.board.Piece;
+import software.ulpgc.chess.architecture.model.board.Square;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -17,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class PositionTest {
 
     @Test
-    @DisplayName("La posición inicial debe tener el tablero completo, turno de blancas y todos los enroques")
+    @DisplayName("Starting position has the full board, White to move and all castling rights")
     void startingPositionShouldBeWhiteToMoveWithAllCastlingRights() {
         Position position = Position.startingPosition();
 
@@ -27,7 +29,7 @@ public class PositionTest {
     }
 
     @Test
-    @DisplayName("Los derechos de enroque no se deben poder modificar desde fuera")
+    @DisplayName("Castling rights cannot be modified from outside")
     void castlingRightsShouldBeUnmodifiable() {
         Set<CastlingRight> source = EnumSet.of(CastlingRight.WHITE_KING_SIDE);
         State state = new State(Color.White, source);
@@ -40,7 +42,7 @@ public class PositionTest {
     }
 
     @Test
-    @DisplayName("Debe crear un movimiento a partir de dos casillas en notación")
+    @DisplayName("Creates a move from two squares in notation")
     void shouldCreateMoveFromNotation() {
         Move move = Move.of("e2", "e4");
 
@@ -50,8 +52,37 @@ public class PositionTest {
     }
 
     @Test
-    @DisplayName("Un movimiento debe cambiar de casilla")
+    @DisplayName("Move must change square")
     void moveShouldChangeSquare() {
         assertThatThrownBy(() -> Move.of("e2", "e2")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("Playing a move takes the piece to the destination")
+    void playingMoveShouldMovePieceToDestination() {
+        Position next = Position.startingPosition().play(Move.of("e2", "e4"));
+
+        assertThat(next.board().pieceAt(Square.of("e4"))).contains(Piece.WhitePawn);
+        assertThat(next.board().pieceAt(Square.of("e2"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Playing a move does not change the original position")
+    void playingMoveShouldNotChangeOriginalPosition() {
+        Position original = Position.startingPosition();
+
+        original.play(Move.of("e2", "e4"));
+
+        assertThat(original.board().pieceAt(Square.of("e2"))).contains(Piece.WhitePawn);
+        assertThat(original.board().pieceAt(Square.of("e4"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Capturing replaces the piece at the destination")
+    void capturingShouldReplacePieceAtDestination() {
+        Position next = Position.startingPosition().play(Move.of("d1", "d7"));
+
+        assertThat(next.board().pieceAt(Square.of("d7"))).contains(Piece.WhiteQueen);
+        assertThat(next.board().pieces()).hasSize(31);
     }
 }
