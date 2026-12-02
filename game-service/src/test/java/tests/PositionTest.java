@@ -85,4 +85,12 @@ public class PositionTest {
         assertThat(next.board().pieceAt(Square.of("d7"))).contains(Piece.WhiteQueen);
         assertThat(next.board().pieces()).hasSize(31);
     }
+
+    @Test
+    @DisplayName("Playing a move gives the turn to the other side")
+    void playingMoveShouldSwitchTurn() {
+        Position next = Position.startingPosition().play(Move.of("e2", "e4"));
+
+        assertThat(next.state().side()).isEqualTo(Color.Black);
+    }
 }
