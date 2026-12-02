@@ -18,7 +18,8 @@ public class MoveValidator {
                 new RookMovementRule(position),
                 new BishopMovementRule(position),
                 new QueenMovementRule(position),
-                new PawnMovementRule(position)
+                new PawnMovementRule(position),
+                new KingSafetyRule(position)
         );
     }
 
