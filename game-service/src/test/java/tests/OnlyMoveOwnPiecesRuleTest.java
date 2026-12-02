@@ -20,19 +20,19 @@ public class OnlyMoveOwnPiecesRuleTest {
             new Position(Board.startingPosition(), new State(Color.Black, Set.of())));
 
     @Test
-    @DisplayName("En el turno de las negras se puede mover una pieza negra")
+    @DisplayName("Black piece can be moved on Black's turn")
     void blackPieceShouldBeMovableOnBlackTurn() {
         assertThat(blackToMove.check(Move.of("e7", "e5"))).isTrue();
     }
 
     @Test
-    @DisplayName("En el turno de las negras no se puede mover una pieza blanca")
+    @DisplayName("White piece cannot be moved on Black's turn")
     void whitePieceShouldNotBeMovableOnBlackTurn() {
         assertThat(blackToMove.check(Move.of("e2", "e4"))).isFalse();
     }
 
     @Test
-    @DisplayName("Desde una casilla vacía no hay pieza propia que mover")
+    @DisplayName("Empty square has no own piece to move")
     void emptySquareShouldHaveNoOwnPieceToMove() {
         assertThat(blackToMove.check(Move.of("e4", "e5"))).isFalse();
     }

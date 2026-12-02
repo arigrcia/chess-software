@@ -18,37 +18,37 @@ public class PawnMovementRuleTest {
     private final Rule rule = new PawnMovementRule(Position.startingPosition());
 
     @Test
-    @DisplayName("El peón blanco puede avanzar una casilla")
+    @DisplayName("White pawn can move one square forward")
     void whitePawnShouldMoveOneSquareForward() {
         assertThat(rule.check(Move.of("e2", "e3"))).isTrue();
     }
 
     @Test
-    @DisplayName("El peón blanco puede avanzar dos casillas desde su fila inicial")
+    @DisplayName("White pawn can move two squares from its starting rank")
     void whitePawnShouldMoveTwoSquaresFromStartingRank() {
         assertThat(rule.check(Move.of("e2", "e4"))).isTrue();
     }
 
     @Test
-    @DisplayName("El peón negro avanza hacia abajo del tablero")
+    @DisplayName("Black pawn moves down the board")
     void blackPawnShouldMoveDownTheBoard() {
         assertThat(rule.check(Move.of("e7", "e5"))).isTrue();
     }
 
     @Test
-    @DisplayName("El peón no puede avanzar tres casillas")
+    @DisplayName("Pawn cannot move three squares")
     void pawnShouldNotMoveThreeSquares() {
         assertThat(rule.check(Move.of("e2", "e5"))).isFalse();
     }
 
     @Test
-    @DisplayName("El peón no puede moverse en diagonal a una casilla vacía")
+    @DisplayName("Pawn cannot move diagonally to an empty square")
     void pawnShouldNotMoveDiagonallyToEmptySquare() {
         assertThat(rule.check(Move.of("e2", "d3"))).isFalse();
     }
 
     @Test
-    @DisplayName("El peón no puede retroceder")
+    @DisplayName("Pawn cannot move backwards")
     void pawnShouldNotMoveBackwards() {
         Board board = Board.startingPosition().next(Square.of("e2"), Square.of("e4"));
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -56,7 +56,7 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("El peón no puede avanzar dos casillas fuera de su fila inicial")
+    @DisplayName("Pawn cannot move two squares outside its starting rank")
     void pawnShouldNotMoveTwoSquaresOutsideStartingRank() {
         Board board = Board.startingPosition().next(Square.of("e2"), Square.of("e3"));
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -64,13 +64,13 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("La regla no afecta a las piezas que no son peones")
+    @DisplayName("Rule ignores pieces that are not pawns")
     void ruleShouldIgnoreOtherPieces() {
         assertThat(rule.check(Move.of("g1", "f3"))).isTrue();
     }
 
     @Test
-    @DisplayName("El peón no puede avanzar dos casillas si hay una pieza delante")
+    @DisplayName("Pawn cannot move two squares when a piece is in front")
     void pawnShouldNotJumpOverPieceInDoubleStep() {
         Board board = Board.startingPosition().with(Square.of("e3"), Piece.BlackKnight);
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -78,7 +78,7 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("El peón no puede capturar hacia delante")
+    @DisplayName("Pawn cannot capture straight ahead")
     void pawnShouldNotCaptureForward() {
         Board board = Board.startingPosition().with(Square.of("e3"), Piece.BlackKnight);
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -86,7 +86,7 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("El peón blanco puede capturar en diagonal hacia delante")
+    @DisplayName("White pawn can capture diagonally forward")
     void whitePawnShouldCaptureDiagonally() {
         Board board = Board.startingPosition().with(Square.of("d3"), Piece.BlackKnight);
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -94,7 +94,7 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("El peón negro puede capturar en diagonal hacia abajo del tablero")
+    @DisplayName("Black pawn can capture diagonally down the board")
     void blackPawnShouldCaptureDiagonallyDownTheBoard() {
         Board board = Board.startingPosition().with(Square.of("f6"), Piece.WhiteKnight);
         Rule rule = new PawnMovementRule(new Position(board, State.initial()));
@@ -102,7 +102,7 @@ public class PawnMovementRuleTest {
     }
 
     @Test
-    @DisplayName("El peón no puede capturar en diagonal hacia atrás")
+    @DisplayName("Pawn cannot capture diagonally backwards")
     void pawnShouldNotCaptureDiagonallyBackwards() {
         Board board = Board.startingPosition()
                 .next(Square.of("e2"), Square.of("e4"))

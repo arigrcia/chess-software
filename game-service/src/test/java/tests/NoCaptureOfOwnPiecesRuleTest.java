@@ -14,19 +14,19 @@ public class NoCaptureOfOwnPiecesRuleTest {
     private final Rule rule = new NoCaptureOfOwnPiecesRule(Position.startingPosition());
 
     @Test
-    @DisplayName("Se puede mover a una casilla vacía")
+    @DisplayName("Piece can move to an empty square")
     void moveToEmptySquareShouldBeAllowed() {
         assertThat(rule.check(Move.of("e2", "e4"))).isTrue();
     }
 
     @Test
-    @DisplayName("Se puede capturar una pieza del rival")
+    @DisplayName("Opponent piece can be captured")
     void captureOfOpponentPieceShouldBeAllowed() {
         assertThat(rule.check(Move.of("d1", "d8"))).isTrue();
     }
 
     @Test
-    @DisplayName("No se puede capturar una pieza del propio color")
+    @DisplayName("Own piece cannot be captured")
     void captureOfOwnPieceShouldBeRejected() {
         assertThat(rule.check(Move.of("a1", "a2"))).isFalse();
     }

@@ -25,19 +25,19 @@ public class BishopMovementRuleTest {
     private final Rule rule = new BishopMovementRule(new Position(lonelyBishop, State.initial()));
 
     @Test
-    @DisplayName("El alfil puede moverse en diagonal hacia delante")
+    @DisplayName("Bishop can move diagonally forward")
     void bishopShouldMoveDiagonallyForward() {
         assertThat(rule.check(Move.of("d4", "g7"))).isTrue();
     }
 
     @Test
-    @DisplayName("El alfil puede moverse en diagonal hacia atrás")
+    @DisplayName("Bishop can move diagonally backward")
     void bishopShouldMoveDiagonallyBackward() {
         assertThat(rule.check(Move.of("d4", "a1"))).isTrue();
     }
 
     @Test
-    @DisplayName("El alfil no puede moverse en línea recta")
+    @DisplayName("Bishop cannot move in a straight line")
     void bishopShouldNotMoveStraight() {
         assertThat(rule.check(Move.of("d4", "d6"))).isFalse();
     }

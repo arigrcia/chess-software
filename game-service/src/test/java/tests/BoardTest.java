@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class BoardTest {
 
     @Test
-    @DisplayName("El tablero inicial debe tener 32 piezas en sus casillas de salida")
+    @DisplayName("Starting board has 32 pieces on their starting squares")
     void startingPositionShouldHave32PiecesInPlace() {
         Board board = Board.startingPosition();
 
@@ -30,19 +30,19 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Una casilla vacía no debe tener pieza")
+    @DisplayName("Empty square has no piece")
     void emptySquareShouldHaveNoPiece() {
         assertThat(Board.startingPosition().pieceAt(Square.of("e4"))).isEmpty();
     }
 
     @Test
-    @DisplayName("Debe encontrar la casilla en la que está una pieza")
+    @DisplayName("Finds the square where a piece is")
     void shouldFindSquareOfPiece() {
         assertThat(Board.startingPosition().find(Piece.BlackKing)).contains(Square.of("e8"));
     }
 
     @Test
-    @DisplayName("Mover debe dejar la pieza en el destino y vaciar el origen")
+    @DisplayName("Moving leaves the piece at the destination and empties the origin")
     void nextShouldMovePiece() {
         Board after = Board.startingPosition().next(Square.of("e2"), Square.of("e4"));
 
@@ -52,7 +52,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Mover a una casilla ocupada debe capturar la pieza que había")
+    @DisplayName("Moving onto an occupied square captures the piece there")
     void nextOntoOccupiedSquareShouldCapture() {
         Board after = Board.startingPosition().next(Square.of("d1"), Square.of("d8"));
 
@@ -61,7 +61,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Mover desde una casilla vacía debe dar un error claro")
+    @DisplayName("Moving from an empty square fails with a clear error")
     void nextFromEmptySquareShouldFail() {
         assertThatThrownBy(() -> Board.startingPosition().next(Square.of("e4"), Square.of("e5")))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -69,7 +69,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Mover no debe modificar el tablero original (inmutabilidad)")
+    @DisplayName("Moving does not modify the original board (immutability)")
     void nextShouldNotModifyOriginalBoard() {
         Board board = Board.startingPosition();
 
@@ -80,7 +80,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Las piezas del tablero no se deben poder modificar desde fuera")
+    @DisplayName("Board pieces cannot be modified from outside")
     void piecesShouldBeUnmodifiable() {
         Map<Square, Piece> source = new HashMap<>(Map.of(Square.of("e1"), Piece.WhiteKing));
         Board board = new Board(source);
@@ -93,7 +93,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("Debe poder añadir y quitar piezas devolviendo tableros nuevos")
+    @DisplayName("Adding and removing pieces returns new boards")
     void withAndWithoutShouldReturnNewBoards() {
         Board empty = new Board(Map.of());
 
@@ -106,7 +106,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("El camino está bloqueado si hay una pieza en medio")
+    @DisplayName("Path is blocked by a piece in between")
     void pathShouldBeBlockedByPieceInBetween() {
         Board board = Board.startingPosition();
 
@@ -115,7 +115,7 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("El camino está libre si no hay piezas en medio, aunque el destino esté ocupado")
+    @DisplayName("Path is clear when nothing is in between, even if the destination is occupied")
     void pathShouldBeClearWhenNothingInBetween() {
         Board board = Board.startingPosition().without(Square.of("d2"));
 

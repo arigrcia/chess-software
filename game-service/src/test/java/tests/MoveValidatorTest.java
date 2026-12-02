@@ -13,43 +13,43 @@ public class MoveValidatorTest {
     private final MoveValidator validator = new MoveValidator(Position.startingPosition());
 
     @Test
-    @DisplayName("Un movimiento que cumple todas las reglas es válido")
+    @DisplayName("Move that passes all rules is valid")
     void moveThatPassesAllRulesShouldBeValid() {
         assertThat(validator.isValid(Move.of("e2", "e4"))).isTrue();
     }
 
     @Test
-    @DisplayName("Un movimiento desde una casilla vacía no es válido")
+    @DisplayName("Move from an empty square is not valid")
     void moveFromEmptySquareShouldNotBeValid() {
         assertThat(validator.isValid(Move.of("e4", "e5"))).isFalse();
     }
 
     @Test
-    @DisplayName("En el turno de las blancas no se puede mover una pieza negra")
+    @DisplayName("Black piece cannot be moved on White's turn")
     void opponentPieceShouldNotBeMovable() {
         assertThat(validator.isValid(Move.of("e7", "e5"))).isFalse();
     }
 
     @Test
-    @DisplayName("No se puede capturar una pieza del propio color")
+    @DisplayName("Own piece cannot be captured")
     void ownPieceShouldNotBeCaptured() {
         assertThat(validator.isValid(Move.of("a1", "a2"))).isFalse();
     }
 
     @Test
-    @DisplayName("La torre no puede saltar por encima de otras piezas")
+    @DisplayName("Rook cannot jump over other pieces")
     void rookShouldNotJumpOverPieces() {
         assertThat(validator.isValid(Move.of("a1", "a3"))).isFalse();
     }
 
     @Test
-    @DisplayName("El alfil no puede saltar por encima de otras piezas")
+    @DisplayName("Bishop cannot jump over other pieces")
     void bishopShouldNotJumpOverPieces() {
         assertThat(validator.isValid(Move.of("c1", "e3"))).isFalse();
     }
 
     @Test
-    @DisplayName("La dama no puede saltar por encima de otras piezas")
+    @DisplayName("Queen cannot jump over other pieces")
     void queenShouldNotJumpOverPieces() {
         assertThat(validator.isValid(Move.of("d1", "d3"))).isFalse();
     }

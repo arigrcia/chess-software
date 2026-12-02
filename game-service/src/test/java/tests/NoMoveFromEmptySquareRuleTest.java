@@ -14,13 +14,13 @@ public class NoMoveFromEmptySquareRuleTest {
     private final Rule rule = new NoMoveFromEmptySquareRule(Position.startingPosition());
 
     @Test
-    @DisplayName("Se puede mover si hay una pieza en la casilla de origen")
+    @DisplayName("Move is allowed when there is a piece at the origin")
     void shouldAllowMoveWhenThereIsAPieceAtOrigin() {
         assertThat(rule.check(Move.of("e2", "e4"))).isTrue();
     }
 
     @Test
-    @DisplayName("No se puede mover desde una casilla vacía")
+    @DisplayName("Move from an empty square is rejected")
     void shouldRejectMoveFromEmptySquare() {
         assertThat(rule.check(Move.of("e4", "e5"))).isFalse();
     }

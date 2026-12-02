@@ -25,19 +25,19 @@ public class QueenMovementRuleTest {
     private final Rule rule = new QueenMovementRule(new Position(lonelyQueen, State.initial()));
 
     @Test
-    @DisplayName("La dama puede moverse en línea recta")
+    @DisplayName("Queen can move in a straight line")
     void queenShouldMoveStraight() {
         assertThat(rule.check(Move.of("d4", "d8"))).isTrue();
     }
 
     @Test
-    @DisplayName("La dama puede moverse en diagonal")
+    @DisplayName("Queen can move diagonally")
     void queenShouldMoveDiagonally() {
         assertThat(rule.check(Move.of("d4", "g7"))).isTrue();
     }
 
     @Test
-    @DisplayName("La dama no puede saltar como un caballo")
+    @DisplayName("Queen cannot jump like a knight")
     void queenShouldNotJumpLikeAKnight() {
         assertThat(rule.check(Move.of("d4", "e6"))).isFalse();
     }

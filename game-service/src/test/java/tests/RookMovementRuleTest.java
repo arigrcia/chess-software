@@ -25,19 +25,19 @@ public class RookMovementRuleTest {
     private final Rule rule = new RookMovementRule(new Position(lonelyRook, State.initial()));
 
     @Test
-    @DisplayName("La torre puede moverse en vertical")
+    @DisplayName("Rook can move vertically")
     void rookShouldMoveVertically() {
         assertThat(rule.check(Move.of("d4", "d8"))).isTrue();
     }
 
     @Test
-    @DisplayName("La torre puede moverse en horizontal")
+    @DisplayName("Rook can move horizontally")
     void rookShouldMoveHorizontally() {
         assertThat(rule.check(Move.of("d4", "a4"))).isTrue();
     }
 
     @Test
-    @DisplayName("La torre no puede moverse en diagonal")
+    @DisplayName("Rook cannot move diagonally")
     void rookShouldNotMoveDiagonally() {
         assertThat(rule.check(Move.of("d4", "f6"))).isFalse();
     }

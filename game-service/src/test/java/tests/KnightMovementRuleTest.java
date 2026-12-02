@@ -14,31 +14,31 @@ public class KnightMovementRuleTest {
     private final Rule rule = new KnightMovementRule(Position.startingPosition());
 
     @Test
-    @DisplayName("El caballo puede saltar en L hacia delante")
+    @DisplayName("Knight can jump forward in an L")
     void knightShouldJumpForwardInL() {
         assertThat(rule.check(Move.of("g1", "f3"))).isTrue();
     }
 
     @Test
-    @DisplayName("El caballo puede saltar en L tumbada")
+    @DisplayName("Knight can jump sideways in an L")
     void knightShouldJumpSidewaysInL() {
         assertThat(rule.check(Move.of("b1", "d2"))).isTrue();
     }
 
     @Test
-    @DisplayName("El caballo no puede avanzar dos casillas en línea recta")
+    @DisplayName("Knight cannot move two squares straight")
     void knightShouldNotMoveTwoSquaresStraight() {
         assertThat(rule.check(Move.of("g1", "g3"))).isFalse();
     }
 
     @Test
-    @DisplayName("El caballo no puede avanzar tres casillas en línea recta")
+    @DisplayName("Knight cannot move three squares straight")
     void knightShouldNotMoveThreeSquaresStraight() {
         assertThat(rule.check(Move.of("g1", "g4"))).isFalse();
     }
 
     @Test
-    @DisplayName("La regla no afecta a las piezas que no son caballos")
+    @DisplayName("Rule ignores pieces that are not knights")
     void ruleShouldIgnoreOtherPieces() {
         assertThat(rule.check(Move.of("e2", "e4"))).isTrue();
     }

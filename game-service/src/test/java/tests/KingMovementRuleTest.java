@@ -24,31 +24,31 @@ public class KingMovementRuleTest {
     private final Rule rule = new KingMovementRule(new Position(onlyKings, State.initial()));
 
     @Test
-    @DisplayName("El rey puede moverse una casilla en vertical")
+    @DisplayName("King can move one square vertically")
     void kingShouldMoveOneSquareVertically() {
         assertThat(rule.check(Move.of("e4", "e5"))).isTrue();
     }
 
     @Test
-    @DisplayName("El rey puede moverse una casilla en horizontal")
+    @DisplayName("King can move one square horizontally")
     void kingShouldMoveOneSquareHorizontally() {
         assertThat(rule.check(Move.of("e4", "d4"))).isTrue();
     }
 
     @Test
-    @DisplayName("El rey puede moverse una casilla en diagonal")
+    @DisplayName("King can move one square diagonally")
     void kingShouldMoveOneSquareDiagonally() {
         assertThat(rule.check(Move.of("e4", "f3"))).isTrue();
     }
 
     @Test
-    @DisplayName("El rey no puede moverse dos casillas")
+    @DisplayName("King cannot move two squares")
     void kingShouldNotMoveTwoSquares() {
         assertThat(rule.check(Move.of("e4", "e6"))).isFalse();
     }
 
     @Test
-    @DisplayName("El rey no puede saltar como un caballo")
+    @DisplayName("King cannot jump like a knight")
     void kingShouldNotJumpLikeAKnight() {
         assertThat(rule.check(Move.of("e4", "f6"))).isFalse();
     }
