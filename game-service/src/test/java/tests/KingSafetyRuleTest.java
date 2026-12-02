@@ -51,6 +51,17 @@ public class KingSafetyRuleTest {
         assertThat(rule.check(Move.of("g1", "f3"))).isTrue();
     }
 
+    @Test
+    @DisplayName("Pinned piece cannot move away and expose its king")
+    void pinnedPieceShouldNotExposeKing() {
+        Rule rule = ruleFor(Map.of(
+                Square.of("e1"), Piece.WhiteKing,
+                Square.of("e2"), Piece.WhiteBishop,
+                Square.of("e8"), Piece.BlackRook,
+                Square.of("a8"), Piece.BlackKing));
+        assertThat(rule.check(Move.of("e2", "d3"))).isFalse();
+    }
+
     private Rule ruleFor(Map<Square, Piece> pieces) {
         return new KingSafetyRule(new Position(new Board(pieces), State.initial()));
     }
