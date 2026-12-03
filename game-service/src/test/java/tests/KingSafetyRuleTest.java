@@ -46,8 +46,8 @@ public class KingSafetyRuleTest {
     }
 
     @Test
-    @DisplayName("Rule ignores pieces that are not kings")
-    void ruleShouldIgnoreOtherPieces() {
+    @DisplayName("Other pieces can move when the king stays safe")
+    void safeMoveOfOtherPieceShouldBeAllowed() {
         assertThat(rule.check(Move.of("g1", "f3"))).isTrue();
     }
 
