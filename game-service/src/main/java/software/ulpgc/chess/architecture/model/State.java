@@ -17,4 +17,8 @@ public record State(Color side, Set<CastlingRight> castlingRights) {
     public static State initial() {
         return new State(Color.White, EnumSet.allOf(CastlingRight.class));
     }
+
+    public State nextTurn() {
+        return new State(side.opposite(), castlingRights);
+    }
 }

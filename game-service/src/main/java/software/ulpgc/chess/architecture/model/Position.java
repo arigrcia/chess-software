@@ -13,6 +13,6 @@ public record Position(Board board, State state) {
     }
 
     public Position play(Move move) {
-        return new Position(board.next(move.from(), move.to()), state);
+        return new Position(board.next(move.from(), move.to()), state.nextTurn());
     }
 }
