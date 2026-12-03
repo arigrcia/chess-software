@@ -14,7 +14,7 @@ public interface PieceMovementRule extends Rule {
 
     @Override
     default boolean check(Move move) {
-        return position().board().pieceAt(move.from())
+        return position().pieceAt(move.from())
                 .filter(this::appliesTo)
                 .map(piece -> followsPattern(move))
                 .orElse(true);

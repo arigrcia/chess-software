@@ -1,11 +1,13 @@
 package software.ulpgc.chess.architecture.model;
 
+import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.model.board.Piece;
 import software.ulpgc.chess.architecture.model.board.Square;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static software.ulpgc.chess.architecture.model.board.Piece.*;
 
@@ -61,6 +63,12 @@ public record Board(Map<Square, Piece> pieces) {
                 .filter(entry -> entry.getValue() == piece)
                 .map(Map.Entry::getKey)
                 .findFirst();
+    }
+
+    public Stream<Square> squaresOf(Color color) {
+        return pieces.entrySet().stream()
+                .filter(entry -> entry.getValue().color() == color)
+                .map(Map.Entry::getKey);
     }
 
     public Board next(Square from, Square to) {

@@ -8,6 +8,6 @@ public interface SlidingPieceMovementRule extends PieceMovementRule {
 
     @Override
     default boolean followsPattern(Move move) {
-        return followsDirection(move) && position().board().isPathClear(move.from(), move.to());
+        return followsDirection(move) && position().isPathClear(move.from(), move.to());
     }
 }

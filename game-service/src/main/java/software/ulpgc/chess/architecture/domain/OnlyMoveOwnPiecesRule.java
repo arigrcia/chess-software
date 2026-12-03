@@ -7,8 +7,8 @@ public record OnlyMoveOwnPiecesRule(Position position) implements Rule {
 
     @Override
     public boolean check(Move move) {
-        return position.board().pieceAt(move.from())
-                .map(piece -> piece.color() == position.state().side())
+        return position.pieceAt(move.from())
+                .map(piece -> piece.color() == position.sideToMove())
                 .orElse(false);
     }
 }

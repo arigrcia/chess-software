@@ -24,7 +24,7 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
     }
 
     private boolean isDiagonalCapture(Move move) {
-        return move.fileDistance() == 1 && isSingleStep(move) && position.board().pieceAt(move.to()).isPresent();
+        return move.fileDistance() == 1 && isSingleStep(move) && position.pieceAt(move.to()).isPresent();
     }
 
     private boolean isSingleStep(Move move) {
@@ -36,8 +36,8 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
     }
 
     private boolean isFreeAhead(Move move) {
-        return position.board().isPathClear(move.from(), move.to())
-                && position.board().pieceAt(move.to()).isEmpty();
+        return position.isPathClear(move.from(), move.to())
+                && position.pieceAt(move.to()).isEmpty();
     }
 
     private int forwardSteps(Move move) {
@@ -50,7 +50,7 @@ public record PawnMovementRule(Position position) implements PieceMovementRule {
     }
 
     private Color colorAt(Square square) {
-        return position.board().pieceAt(square)
+        return position.pieceAt(square)
                 .map(Piece::color)
                 .orElseThrow();
     }

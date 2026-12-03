@@ -9,14 +9,14 @@ public record KingSafetyRule(Position position) implements Rule {
 
     @Override
     public boolean check(Move move) {
-        return position.board().pieceAt(move.from())
+        return position.pieceAt(move.from())
                 .map(piece -> !isKingAttackedAfter(move, piece.color()))
                 .orElse(true);
     }
 
     private boolean isKingAttackedAfter(Move move, Color side) {
         Position next = position.play(move);
-        return next.board().find(Piece.of(side, 'k'))
+        return next.find(Piece.of(side, 'k'))
                 .map(king -> new AttackDetector(next).isAttacked(king, side.opposite()))
                 .orElse(false);
     }

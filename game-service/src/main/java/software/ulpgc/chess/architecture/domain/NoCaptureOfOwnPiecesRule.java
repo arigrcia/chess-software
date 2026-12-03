@@ -7,8 +7,8 @@ public record NoCaptureOfOwnPiecesRule(Position position) implements Rule {
 
     @Override
     public boolean check(Move move) {
-        return position.board().pieceAt(move.to())
-                .map(target -> target.color() != position.state().side())
+        return position.pieceAt(move.to())
+                .map(target -> target.color() != position.sideToMove())
                 .orElse(true);
     }
 }

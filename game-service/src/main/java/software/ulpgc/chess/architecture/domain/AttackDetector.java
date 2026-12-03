@@ -1,6 +1,5 @@
 package software.ulpgc.chess.architecture.domain;
 
-import software.ulpgc.chess.architecture.model.Board;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.board.Color;
@@ -12,16 +11,10 @@ import java.util.List;
 public record AttackDetector(Position position) {
 
     public boolean isAttacked(Square square, Color attacker) {
-        Position target = withTargetAt(square, attacker);
-        return position.board().pieces().entrySet().stream()
-                .filter(entry -> entry.getValue().color() == attacker)
-                .filter(entry -> !entry.getKey().equals(square))
-                .anyMatch(entry -> canReach(target, new Move(entry.getKey(), square)));
-    }
-
-    private Position withTargetAt(Square square, Color attacker) {
-        Board board = position.board().with(square, Piece.of(attacker.opposite(), 'p'));
-        return new Position(board, position.state());
+        Position target = position.with(square, Piece.of(attacker.opposite(), 'p'));
+        return position.squaresOf(attacker)
+                .filter(from -> !from.equals(square))
+                .anyMatch(from -> canReach(target, new Move(from, square)));
     }
 
     private boolean canReach(Position target, Move move) {
