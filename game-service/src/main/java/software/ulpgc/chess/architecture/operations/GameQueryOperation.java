@@ -3,18 +3,20 @@ package software.ulpgc.chess.architecture.operations;
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
+import software.ulpgc.chess.architecture.ports.BoardSerializer;
 import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.architecture.ports.ViewSerializer;
 
 import java.util.Optional;
 
-public record GameQueryOperation(GameStore store) implements Operation {
+public record GameQueryOperation(GameStore store, BoardSerializer boards, ViewSerializer views) implements Operation {
 
     @Override
     public Response execute(Input input) {
         String id = Optional.ofNullable(input.get("id"))
                 .orElseThrow(() -> new DomainException(ErrorCode.MissingData, "A game id is required"));
         return store.load(id)
-                .map(game -> Response.of(200, String.join(" ", game.moves())))
+                .map(game -> Response.of(200, views.serialize(GameView.of(game, boards))))
                 .orElseThrow(() -> new DomainException(ErrorCode.GameNotFound, "No game with id " + id));
     }
 }
