@@ -1,0 +1,19 @@
+package software.ulpgc.chess.architecture.domain;
+
+public enum ErrorCode {
+    MissingData(400),
+    InvalidMove(400),
+    GameNotFound(404),
+    RoomNotFound(404),
+    RoomFull(409);
+
+    private final int status;
+
+    ErrorCode(int status) {
+        this.status = status;
+    }
+
+    public int status() {
+        return status;
+    }
+}
