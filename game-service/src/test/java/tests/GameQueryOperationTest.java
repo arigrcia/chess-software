@@ -2,8 +2,10 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.domain.GameRecord;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
+import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.operations.GameQueryOperation;
 import software.ulpgc.chess.architecture.operations.Response;
 import software.ulpgc.chess.architecture.ports.GameStore;
@@ -22,7 +24,7 @@ public class GameQueryOperationTest {
     @Test
     @DisplayName("Querying an existing game answers 200 with the saved game")
     void queryingExistingGameShouldAnswerOkWithSavedGame() {
-        store.save("game-1", "e2e4");
+        store.save(GameRecord.start("game-1", "alice", "bob", "2026-12-04T19:00:00Z").play(Move.of("e2e4")));
 
         Response response = operation.execute(Map.of("id", "game-1")::get);
 

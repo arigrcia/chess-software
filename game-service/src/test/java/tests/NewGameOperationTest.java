@@ -2,22 +2,31 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.Operation;
+import software.ulpgc.chess.architecture.domain.GameRecord;
+import software.ulpgc.chess.architecture.domain.errors.DomainException;
+import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
 import software.ulpgc.chess.architecture.operations.NewGameOperation;
 import software.ulpgc.chess.architecture.operations.Response;
 import software.ulpgc.chess.architecture.ports.GameStore;
 import software.ulpgc.chess.infrastructure.adapters.MemoryGameStore;
 
+import java.util.List;
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class NewGameOperationTest {
 
     private final GameStore store = new MemoryGameStore();
     private final NewGameOperation operation = new NewGameOperation(store);
+    private final Operation.Input players = Map.of("white", "alice", "black", "bob")::get;
 
     @Test
     @DisplayName("Creating a game answers 201 with its id")
     void creatingGameShouldAnswerCreatedWithId() {
-        Response response = operation.execute(key -> null);
+        Response response = operation.execute(players);
 
         assertThat(response.status()).isEqualTo(201);
         assertThat(response.body()).isNotBlank();
@@ -26,17 +35,38 @@ public class NewGameOperationTest {
     @Test
     @DisplayName("Creating a game saves it in the store without moves")
     void creatingGameShouldSaveItWithoutMoves() {
-        Response response = operation.execute(key -> null);
+        Response response = operation.execute(players);
 
-        assertThat(store.load(response.body())).contains("");
+        assertThat(store.load(response.body())).map(GameRecord::moves).contains(List.of());
     }
 
     @Test
     @DisplayName("Each new game gets a different id")
     void eachNewGameShouldGetDifferentId() {
-        Response first = operation.execute(key -> null);
-        Response second = operation.execute(key -> null);
+        Response first = operation.execute(players);
+        Response second = operation.execute(players);
 
         assertThat(first.body()).isNotEqualTo(second.body());
+    }
+
+    @Test
+    @DisplayName("Creating a game saves both players")
+    void creatingGameShouldSavePlayers() {
+        Response response = operation.execute(players);
+
+        assertThat(store.load(response.body()))
+                .hasValueSatisfying(game -> {
+                    assertThat(game.white()).isEqualTo("alice");
+                    assertThat(game.black()).isEqualTo("bob");
+                });
+    }
+
+    @Test
+    @DisplayName("Creating a game without a player fails with MissingData")
+    void creatingGameWithoutPlayerShouldFail() {
+        assertThatThrownBy(() -> operation.execute(Map.of("white", "alice")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.MissingData);
     }
 }
