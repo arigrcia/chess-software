@@ -4,9 +4,11 @@ import com.google.gson.Gson;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.GameRecord;
+import software.ulpgc.chess.architecture.domain.GameStatus;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
 import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.board.Color;
 import software.ulpgc.chess.architecture.operations.GameQueryOperation;
 import software.ulpgc.chess.architecture.operations.GameView;
 import software.ulpgc.chess.architecture.operations.Response;
@@ -15,6 +17,7 @@ import software.ulpgc.chess.infrastructure.adapters.FenBoardSerializer;
 import software.ulpgc.chess.infrastructure.adapters.GsonViewSerializer;
 import software.ulpgc.chess.infrastructure.adapters.MemoryGameStore;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,6 +55,43 @@ public class GameQueryOperationTest {
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.MissingData);
+    }
+
+    @Test
+    @DisplayName("The answer has the board in FEN and the side to move")
+    void answerShouldHaveBoardAndTurn() {
+        store.save(GameRecord.start("game-1", "alice", "bob", "2026-12-04T19:00:00Z").play(Move.of("e2e4")));
+
+        GameView view = viewOf(operation.execute(Map.of("id", "game-1")::get));
+
+        assertThat(view.board()).isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR");
+        assertThat(view.turn()).isEqualTo(Color.Black);
+    }
+
+    @Test
+    @DisplayName("The answer has the players, the date and the status")
+    void answerShouldHavePlayersDateAndStatus() {
+        store.save(GameRecord.start("game-1", "alice", "bob", "2026-12-04T19:00:00Z"));
+
+        GameView view = viewOf(operation.execute(Map.of("id", "game-1")::get));
+
+        assertThat(view.white()).isEqualTo("alice");
+        assertThat(view.black()).isEqualTo("bob");
+        assertThat(view.created()).isEqualTo("2026-12-04T19:00:00Z");
+        assertThat(view.status()).isEqualTo(GameStatus.InProgress);
+    }
+
+    @Test
+    @DisplayName("The answer shows checkmate when the game is over")
+    void answerShouldShowCheckmate() {
+        GameRecord foolsMate = List.of("f2f3", "e7e5", "g2g4", "d8h4").stream()
+                .map(Move::of)
+                .reduce(GameRecord.start("game-1", "alice", "bob", "2026-12-04T19:00:00Z"), GameRecord::play, (previous, next) -> next);
+        store.save(foolsMate);
+
+        GameView view = viewOf(operation.execute(Map.of("id", "game-1")::get));
+
+        assertThat(view.status()).isEqualTo(GameStatus.Checkmate);
     }
 
     private GameView viewOf(Response response) {
