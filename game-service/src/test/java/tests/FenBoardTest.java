@@ -49,4 +49,20 @@ public class FenBoardTest {
 
         assertThat(deserializer.deserialize(serializer.serialize(board))).isEqualTo(board);
     }
+
+    @Test
+    @DisplayName("Serializes the starting position grouping empty squares into digits")
+    void shouldSerializeStartingPositionWithDigits() {
+        assertThat(serializer.serialize(Board.startingPosition()))
+                .isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR");
+    }
+
+    @Test
+    @DisplayName("Serializes a rank with pieces and empty squares mixed")
+    void shouldSerializeMixedRank() {
+        Board board = Board.startingPosition().next(Square.of("e2"), Square.of("e4"));
+
+        assertThat(serializer.serialize(board))
+                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR");
+    }
 }
