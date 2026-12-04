@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.domain;
+package software.ulpgc.chess.architecture.domain.errors;
 
 public enum ErrorCode {
     MissingData(400),

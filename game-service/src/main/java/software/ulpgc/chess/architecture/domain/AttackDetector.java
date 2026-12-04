@@ -1,5 +1,6 @@
 package software.ulpgc.chess.architecture.domain;
 
+import software.ulpgc.chess.architecture.domain.rules.*;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.board.Color;

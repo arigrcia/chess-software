@@ -1,18 +1,18 @@
-package software.ulpgc.chess.architecture.domain;
+package software.ulpgc.chess.architecture.domain.rules;
 
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;
 import software.ulpgc.chess.architecture.model.board.Piece;
 
-public record RookMovementRule(Position position) implements SlidingPieceMovementRule {
+public record QueenMovementRule(Position position) implements SlidingPieceMovementRule {
 
     @Override
     public boolean appliesTo(Piece piece) {
-        return piece.isRook();
+        return piece.isQueen();
     }
 
     @Override
     public boolean followsDirection(Move move) {
-        return move.isStraight();
+        return move.isStraight() || move.isDiagonal();
     }
 }

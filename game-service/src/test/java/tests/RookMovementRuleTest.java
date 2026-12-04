@@ -2,8 +2,8 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.architecture.domain.RookMovementRule;
-import software.ulpgc.chess.architecture.domain.Rule;
+import software.ulpgc.chess.architecture.domain.rules.RookMovementRule;
+import software.ulpgc.chess.architecture.domain.rules.Rule;
 import software.ulpgc.chess.architecture.model.Board;
 import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.model.Position;

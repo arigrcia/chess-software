@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.domain;
+package software.ulpgc.chess.architecture.domain.errors;
 
 public class DomainException extends RuntimeException {
     private final ErrorCode code;
