@@ -1,0 +1,50 @@
+package tests;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.domain.errors.DomainException;
+import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
+import software.ulpgc.chess.architecture.operations.GameQueryOperation;
+import software.ulpgc.chess.architecture.operations.Response;
+import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.infrastructure.adapters.MemoryGameStore;
+
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+public class GameQueryOperationTest {
+
+    private final GameStore store = new MemoryGameStore();
+    private final GameQueryOperation operation = new GameQueryOperation(store);
+
+    @Test
+    @DisplayName("Querying an existing game answers 200 with the saved game")
+    void queryingExistingGameShouldAnswerOkWithSavedGame() {
+        store.save("game-1", "e2e4");
+
+        Response response = operation.execute(Map.of("id", "game-1")::get);
+
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("e2e4");
+    }
+
+    @Test
+    @DisplayName("Querying an unknown game fails with GameNotFound")
+    void queryingUnknownGameShouldFail() {
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "missing")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.GameNotFound);
+    }
+
+    @Test
+    @DisplayName("Querying without an id fails with MissingData")
+    void queryingWithoutIdShouldFail() {
+        assertThatThrownBy(() -> operation.execute(key -> null))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.MissingData);
+    }
+}
