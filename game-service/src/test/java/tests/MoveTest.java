@@ -33,4 +33,10 @@ public class MoveTest {
     void moveShouldBeShownAsOriginAndDestination() {
         assertThat(Move.of("e2", "e4")).hasToString("e2e4");
     }
+
+    @Test
+    @DisplayName("Move is read from origin and destination written together")
+    void moveShouldBeReadFromText() {
+        assertThat(Move.of("e2e4")).isEqualTo(Move.of("e2", "e4"));
+    }
 }
