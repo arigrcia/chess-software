@@ -33,6 +33,10 @@ public record Move(Square from, Square to) {
         return fileDistance() == rankDistance();
     }
 
+    public static Move of(String move) {
+        return of(move.substring(0, 2), move.substring(2, 4));
+    }
+
     @Override
     public String toString() {
         return from.value() + to.value();
