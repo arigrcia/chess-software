@@ -59,4 +59,27 @@ public class MoveOperationTest {
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.MissingData);
     }
+
+    @Test
+    @DisplayName("An illegal move fails with InvalidMove and is not saved")
+    void illegalMoveShouldFailAndNotBeSaved() {
+        store.save("game-1", "");
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e5")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.InvalidMove);
+        assertThat(store.load("game-1")).contains("");
+    }
+
+    @Test
+    @DisplayName("Moving an opponent piece fails with InvalidMove")
+    void movingOpponentPieceShouldFail() {
+        store.save("game-1", "");
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e7e5")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.InvalidMove);
+    }
 }
