@@ -1,6 +1,7 @@
 package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.Operation;
+import software.ulpgc.chess.architecture.domain.MoveValidator;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
 import software.ulpgc.chess.architecture.model.Game;
@@ -18,7 +19,9 @@ public record MoveOperation(GameStore store) implements Operation {
         Move move = Move.of(required(input, "move"));
         String moves = store.load(id)
                 .orElseThrow(() -> new DomainException(ErrorCode.GameNotFound, "No game with id " + id));
-        gameOf(moves).play(move);
+        Optional.of(move)
+                .filter(new MoveValidator(gameOf(moves).current())::isValid)
+                .orElseThrow(() -> new DomainException(ErrorCode.InvalidMove, "Illegal move " + move));
         String updated = (moves + " " + move).strip();
         store.save(id, updated);
         return Response.of(200, updated);
