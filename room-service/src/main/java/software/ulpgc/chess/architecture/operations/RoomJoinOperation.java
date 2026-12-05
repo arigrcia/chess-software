@@ -15,10 +15,13 @@ public record RoomJoinOperation(RoomStore store) implements Operation {
         String id = required(input, "id");
         String player = required(input, "player");
         Room room = store.load(id)
-                .orElseThrow(() -> new DomainException(ErrorCode.RoomNotFound, "No room with id " + id))
-                .join(player);
-        store.save(room);
-        return Response.of(200, String.join(" ", room.players()));
+                .orElseThrow(() -> new DomainException(ErrorCode.RoomNotFound, "No room with id " + id));
+        Room joined = Optional.of(room)
+                .filter(found -> !found.isFull())
+                .map(found -> found.join(player))
+                .orElseThrow(() -> new DomainException(ErrorCode.RoomFull, "Room " + id + " is full"));
+        store.save(joined);
+        return Response.of(200, String.join(" ", joined.players()));
     }
 
     private String required(Input input, String key) {
