@@ -1,8 +1,10 @@
 package software.ulpgc.chess.infrastructure;
 
+import software.ulpgc.chess.infrastructure.adapters.MemoryGameStore;
+
 public class Main {
 
     static void main() {
-        System.out.println("Chess game-service started");
+        new GameServer(new MemoryGameStore()).start(8080);
     }
 }
