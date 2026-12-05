@@ -51,4 +51,16 @@ public class RoomJoinOperationTest {
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.MissingData);
     }
+
+    @Test
+    @DisplayName("A third player cannot join a full room")
+    void thirdPlayerShouldNotJoinFullRoom() {
+        store.save(Room.open("room-1", "alice").join("bob"));
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "room-1", "player", "carol")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.RoomFull);
+        assertThat(store.load("room-1")).map(Room::players).contains(List.of("alice", "bob"));
+    }
 }
