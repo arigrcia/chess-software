@@ -45,4 +45,14 @@ public class FileGameStoreTest {
     void unknownGameShouldBeEmpty() {
         assertThat(new FileGameStore(folder).load("missing")).isEmpty();
     }
+
+    @Test
+    @DisplayName("Saving creates the folder when it does not exist yet")
+    void savingShouldCreateMissingFolder() {
+        GameStore store = new FileGameStore(folder.resolve("data").resolve("games"));
+
+        store.save(game);
+
+        assertThat(store.load("game-1")).contains(game);
+    }
 }
