@@ -16,7 +16,7 @@ public record UserDisconnectOperation(UserStore store) implements Operation {
                 .orElseThrow(() -> new DomainException(ErrorCode.MissingData, "Missing name"));
         User user = store.load(name)
                 .orElseThrow(() -> new DomainException(ErrorCode.UserNotFound, "No user called " + name));
-        user.disconnect();
+        store.save(user.disconnect());
         return Response.of(200, name + " disconnected");
     }
 }
