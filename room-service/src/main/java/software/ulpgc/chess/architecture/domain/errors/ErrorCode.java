@@ -2,6 +2,7 @@ package software.ulpgc.chess.architecture.domain.errors;
 
 public enum ErrorCode {
     MissingData(400),
+    UserDisconnected(403),
     RoomNotFound(404),
     RoomFull(409);
 

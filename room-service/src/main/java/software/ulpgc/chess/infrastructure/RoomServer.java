@@ -8,17 +8,18 @@ import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.operations.NewRoomOperation;
 import software.ulpgc.chess.architecture.operations.RoomJoinOperation;
 import software.ulpgc.chess.architecture.ports.RoomStore;
+import software.ulpgc.chess.architecture.ports.UserDirectory;
 import software.ulpgc.chess.infrastructure.adapters.JavalinContextInput;
 
-public record RoomServer(RoomStore store) {
+public record RoomServer(RoomStore store, UserDirectory users) {
 
     public Javalin start(int port) {
         return Javalin.create(this::configure).start(port);
     }
 
     private void configure(JavalinConfig config) {
-        config.routes.post("/rooms", context -> execute(context, new NewRoomOperation(store)));
-        config.routes.post("/rooms/{id}/players", context -> execute(context, new RoomJoinOperation(store)));
+        config.routes.post("/rooms", context -> execute(context, new NewRoomOperation(store, users)));
+        config.routes.post("/rooms/{id}/players", context -> execute(context, new RoomJoinOperation(store, users)));
         config.routes.exception(DomainException.class, (error, context) -> context.status(error.code().status()).result(error.getMessage()));
     }
 

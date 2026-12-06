@@ -1,1 +1,1 @@
-{"port": 8082}
+{"port": 8082, "users": "http://localhost:8081"}

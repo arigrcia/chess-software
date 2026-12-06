@@ -5,15 +5,18 @@ import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
 import software.ulpgc.chess.architecture.model.Room;
 import software.ulpgc.chess.architecture.ports.RoomStore;
+import software.ulpgc.chess.architecture.ports.UserDirectory;
 
 import java.util.Optional;
 
-public record RoomJoinOperation(RoomStore store) implements Operation {
+public record RoomJoinOperation(RoomStore store, UserDirectory users) implements Operation {
 
     @Override
     public Response execute(Input input) {
         String id = required(input, "id");
-        String player = required(input, "player");
+        String player = Optional.of(required(input, "player"))
+                .filter(users::isConnected)
+                .orElseThrow(() -> new DomainException(ErrorCode.UserDisconnected, "Player is not connected"));
         Room room = store.load(id)
                 .orElseThrow(() -> new DomainException(ErrorCode.RoomNotFound, "No room with id " + id));
         Room joined = Optional.of(room)
