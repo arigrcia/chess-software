@@ -23,6 +23,7 @@ public record FileGameStore(Path folder) implements GameStore {
     @Override
     public void save(GameRecord game) {
         try {
+            Files.createDirectories(folder);
             Files.writeString(fileOf(game.id()), GSON.toJson(game));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
