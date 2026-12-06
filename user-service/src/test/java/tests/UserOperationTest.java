@@ -8,6 +8,7 @@ import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
 import software.ulpgc.chess.architecture.operations.NewUserOperation;
 import software.ulpgc.chess.architecture.operations.Response;
 import software.ulpgc.chess.architecture.operations.UserConnectOperation;
+import software.ulpgc.chess.architecture.operations.UserDisconnectOperation;
 import software.ulpgc.chess.architecture.operations.UserQueryOperation;
 import software.ulpgc.chess.architecture.ports.UserStore;
 import software.ulpgc.chess.infrastructure.adapters.MemoryUserStore;
@@ -67,5 +68,15 @@ public class UserOperationTest {
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.UserNotFound);
+    }
+
+    @Test
+    @DisplayName("A disconnected user is reported as disconnected")
+    void disconnectedUserShouldBeReportedDisconnected() {
+        new NewUserOperation(store).execute(alice);
+        new UserConnectOperation(store).execute(alice);
+        new UserDisconnectOperation(store).execute(alice);
+
+        assertThat(new UserQueryOperation(store).execute(alice).body()).isEqualTo("false");
     }
 }
