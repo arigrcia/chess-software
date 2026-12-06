@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class NewRoomOperationTest {
 
     private final RoomStore store = new MemoryRoomStore();
-    private final NewRoomOperation operation = new NewRoomOperation(store);
+    private final NewRoomOperation operation = new NewRoomOperation(store, name -> true);
 
     @Test
     @DisplayName("Opening a room answers 201 with its id")

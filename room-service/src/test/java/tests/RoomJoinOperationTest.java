@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class RoomJoinOperationTest {
 
     private final RoomStore store = new MemoryRoomStore();
-    private final RoomJoinOperation operation = new RoomJoinOperation(store);
+    private final RoomJoinOperation operation = new RoomJoinOperation(store, name -> true);
 
     @Test
     @DisplayName("Joining a room answers 200 and saves the new player")

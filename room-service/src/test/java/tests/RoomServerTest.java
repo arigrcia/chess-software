@@ -23,7 +23,7 @@ public class RoomServerTest {
 
     @BeforeEach
     void startServer() {
-        server = new RoomServer(new MemoryRoomStore()).start(0);
+        server = new RoomServer(new MemoryRoomStore(), name -> true).start(0);
     }
 
     @AfterEach
