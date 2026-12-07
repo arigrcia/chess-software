@@ -10,7 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-public record Configuration(int port) {
+public record Configuration(int port, String folder) {
 
     public static Configuration load(String resource) {
         InputStream stream = Optional.ofNullable(Configuration.class.getResourceAsStream(resource))

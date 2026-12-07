@@ -29,6 +29,9 @@ bin/
 ### Runtime data (saved games) ###
 games/
 
+### Service data ###
+data/
+
 ### Logs and temporary files ###
 *.log
 *.tmp

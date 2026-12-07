@@ -1,12 +1,15 @@
 package software.ulpgc.chess.infrastructure;
 
+import software.ulpgc.chess.infrastructure.adapters.FileRoomStore;
 import software.ulpgc.chess.infrastructure.adapters.HttpUserDirectory;
-import software.ulpgc.chess.infrastructure.adapters.MemoryRoomStore;
+
+import java.nio.file.Path;
 
 public class Main {
 
     static void main() {
         Configuration configuration = Configuration.load("/configuration.json");
-        new RoomServer(new MemoryRoomStore(), new HttpUserDirectory(configuration.users())).start(configuration.port());
+        new RoomServer(new FileRoomStore(Path.of(configuration.folder())), new HttpUserDirectory(configuration.users()))
+                .start(configuration.port());
     }
 }
