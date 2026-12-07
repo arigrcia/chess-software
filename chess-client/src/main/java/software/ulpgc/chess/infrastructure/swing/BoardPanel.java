@@ -4,6 +4,7 @@ import software.ulpgc.chess.architecture.model.BoardLayout;
 import software.ulpgc.chess.architecture.model.MoveSelection;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -49,7 +50,11 @@ public class BoardPanel extends JPanel {
     }
 
     private void play(String move) {
-        gateway.play(game, move);
+        try {
+            gateway.play(game, move);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Move rejected", JOptionPane.WARNING_MESSAGE);
+        }
         layout = gateway.load(game).board();
         selection = MoveSelection.EMPTY;
     }
