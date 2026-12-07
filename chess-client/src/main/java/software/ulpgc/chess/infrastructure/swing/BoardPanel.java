@@ -1,6 +1,8 @@
 package software.ulpgc.chess.infrastructure.swing;
 
 import software.ulpgc.chess.architecture.model.BoardLayout;
+import software.ulpgc.chess.architecture.model.MoveSelection;
+import software.ulpgc.chess.architecture.ports.GameGateway;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -10,20 +12,46 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.stream.IntStream;
 
 public class BoardPanel extends JPanel {
     public static final int SQUARE = 64;
     private static final Color LIGHT = new Color(240, 217, 181);
     private static final Color DARK = new Color(181, 136, 99);
+    private static final Color SELECTED = new Color(246, 246, 105);
     private static final Font PIECES = new Font("Segoe UI Symbol", Font.PLAIN, 48);
     private static final String LETTERS = "KQRBNPkqrbnp";
     private static final String SYMBOLS = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
-    private final BoardLayout layout;
+    private final GameGateway gateway;
+    private final String game;
+    private BoardLayout layout;
+    private MoveSelection selection = MoveSelection.EMPTY;
 
-    public BoardPanel(BoardLayout layout) {
-        this.layout = layout;
+    public BoardPanel(GameGateway gateway, String game) {
+        this.gateway = gateway;
+        this.game = game;
+        this.layout = gateway.load(game).board();
         setPreferredSize(new Dimension(8 * SQUARE, 8 * SQUARE));
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                select(event.getX() / SQUARE, event.getY() / SQUARE);
+            }
+        });
+    }
+
+    private void select(int column, int row) {
+        selection = selection.click(column, row, layout);
+        selection.move().ifPresent(this::play);
+        repaint();
+    }
+
+    private void play(String move) {
+        gateway.play(game, move);
+        layout = gateway.load(game).board();
+        selection = MoveSelection.EMPTY;
     }
 
     @Override
@@ -35,9 +63,16 @@ public class BoardPanel extends JPanel {
     }
 
     private void paintSquare(Graphics graphics, int column, int row) {
-        graphics.setColor((column + row) % 2 == 0 ? LIGHT : DARK);
+        graphics.setColor(colorOf(column, row));
         graphics.fillRect(column * SQUARE, row * SQUARE, SQUARE, SQUARE);
         layout.pieceAt(column, row).ifPresent(piece -> paintPiece(graphics, piece, column, row));
+    }
+
+    private Color colorOf(int column, int row) {
+        return selection.origin()
+                .filter(MoveSelection.nameOf(column, row)::equals)
+                .map(square -> SELECTED)
+                .orElse((column + row) % 2 == 0 ? LIGHT : DARK);
     }
 
     private void paintPiece(Graphics graphics, char piece, int column, int row) {
