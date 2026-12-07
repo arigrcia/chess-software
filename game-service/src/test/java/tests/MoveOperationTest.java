@@ -86,4 +86,13 @@ public class MoveOperationTest {
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.InvalidMove);
     }
+
+    @Test
+    @DisplayName("An illegal move is reported as origin -> destination")
+    void illegalMoveShouldBeReportedWithArrow() {
+        store.save(newGame);
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "c2d3")::get))
+                .hasMessage("Illegal move c2 -> d3");
+    }
 }

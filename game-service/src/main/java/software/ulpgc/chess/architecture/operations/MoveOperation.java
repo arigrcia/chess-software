@@ -21,7 +21,7 @@ public record MoveOperation(GameStore store) implements Operation {
         GameRecord updated = Optional.of(move)
                 .filter(new MoveValidator(game.game().current())::isValid)
                 .map(game::play)
-                .orElseThrow(() -> new DomainException(ErrorCode.InvalidMove, "Illegal move " + move));
+                .orElseThrow(() -> new DomainException(ErrorCode.InvalidMove, "Illegal move " + move.from().value() + " -> " + move.to().value()));
         store.save(updated);
         return Response.of(200, String.join(" ", updated.moves()));
     }
