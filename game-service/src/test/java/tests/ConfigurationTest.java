@@ -14,7 +14,7 @@ public class ConfigurationTest {
     void configurationShouldGivePortAndFolder() {
         Configuration configuration = Configuration.load("/configuration.json");
 
-        assertThat(configuration.port()).isEqualTo(8080);
+        assertThat(configuration.port()).isEqualTo(8083);
         assertThat(configuration.folder()).isEqualTo("data/games");
     }
 
