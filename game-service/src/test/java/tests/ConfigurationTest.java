@@ -10,9 +10,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class ConfigurationTest {
 
     @Test
-    @DisplayName("The configuration file gives the port of the service")
-    void configurationShouldGivePort() {
-        assertThat(Configuration.load("/configuration.json").port()).isEqualTo(8080);
+    @DisplayName("The configuration file gives the port and the folders of the game service")
+    void configurationShouldGivePortAndFolder() {
+        Configuration configuration = Configuration.load("/configuration.json");
+
+        assertThat(configuration.port()).isEqualTo(8080);
+        assertThat(configuration.folder()).isEqualTo("data/games");
     }
 
     @Test
