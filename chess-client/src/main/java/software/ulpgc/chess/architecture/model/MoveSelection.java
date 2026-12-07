@@ -14,7 +14,7 @@ public record MoveSelection(List<String> squares) {
         String square = nameOf(column, row);
         return squares.size() == 1
                 ? new MoveSelection(List.of(squares.getFirst(), square))
-                : new MoveSelection(List.of(square));
+                : board.pieceAt(column, row).map(piece -> new MoveSelection(List.of(square))).orElse(EMPTY);
     }
 
     public Optional<String> origin() {
