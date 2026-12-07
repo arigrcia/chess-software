@@ -46,4 +46,12 @@ public class MoveSelectionTest {
 
         assertThat(first.origin()).contains("e2");
     }
+
+    @Test
+    @DisplayName("Clicking an empty square does not select it as origin")
+    void emptySquareShouldNotBeSelected() {
+        MoveSelection selection = MoveSelection.EMPTY.click(3, 4, board);
+
+        assertThat(selection.origin()).isEmpty();
+    }
 }
