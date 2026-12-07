@@ -1,8 +1,12 @@
 package software.ulpgc.chess.infrastructure;
 
+import software.ulpgc.chess.infrastructure.swing.ChessFrame;
+
+import javax.swing.SwingUtilities;
+
 public class Main {
 
     static void main() {
-        System.out.println("Chess client started");
+        SwingUtilities.invokeLater(() -> new ChessFrame().setVisible(true));
     }
 }
