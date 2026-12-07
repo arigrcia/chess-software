@@ -1,0 +1,82 @@
+package tests;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.model.GameState;
+import software.ulpgc.chess.architecture.ports.GameGateway;
+import software.ulpgc.chess.infrastructure.adapters.HttpGameGateway;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+public class HttpGameGatewayTest {
+
+    private static final String GAME = """
+            {"id":"game-1","white":"alice","black":"bob","moves":["e2e4"],\
+            "board":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR","turn":"Black","status":"InProgress","created":"2026-12-07"}""";
+    private static final Map<String, String> ANSWERS = Map.of(
+            "POST /games?white=alice&black=bob", "201 game-1",
+            "GET /games/game-1", "200 " + GAME,
+            "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5");
+
+    private HttpServer server;
+    private GameGateway gateway;
+
+    @BeforeEach
+    void startFakeGameService() throws IOException {
+        server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/", this::answer);
+        server.start();
+        gateway = new HttpGameGateway("http://localhost:" + server.getAddress().getPort());
+    }
+
+    @AfterEach
+    void stopFakeGameService() {
+        server.stop(0);
+    }
+
+    @Test
+    @DisplayName("Creating a game answers the id given by game-service")
+    void creatingShouldAnswerId() {
+        assertThat(gateway.create("alice", "bob")).isEqualTo("game-1");
+    }
+
+    @Test
+    @DisplayName("Loading a game turns the JSON into a game state")
+    void loadingShouldReadJson() {
+        GameState state = gateway.load("game-1");
+
+        assertThat(state.board().pieceAt(4, 4)).contains('P');
+        assertThat(state.turn()).isEqualTo("Black");
+        assertThat(state.moves()).containsExactly("e2e4");
+    }
+
+    @Test
+    @DisplayName("A move rejected by game-service raises an error with its message")
+    void rejectedMoveShouldRaiseError() {
+        gateway.play("game-1", "e7e5");
+
+        assertThatThrownBy(() -> gateway.play("game-1", "e7e4"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid move");
+    }
+
+    private void answer(HttpExchange exchange) throws IOException {
+        String answer = ANSWERS.getOrDefault(exchange.getRequestMethod() + " " + exchange.getRequestURI(), "400 Invalid move");
+        byte[] body = answer.substring(4).getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(Integer.parseInt(answer.substring(0, 3)), body.length);
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    }
+}
