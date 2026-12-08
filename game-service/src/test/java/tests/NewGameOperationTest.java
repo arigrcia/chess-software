@@ -50,6 +50,15 @@ public class NewGameOperationTest {
     }
 
     @Test
+    @DisplayName("A game can be created with the id of its room")
+    void gameShouldUseGivenId() {
+        Response response = operation.execute(Map.of("id", "room-1", "white", "alice", "black", "bob")::get);
+
+        assertThat(response.body()).isEqualTo("room-1");
+        assertThat(store.load("room-1")).isPresent();
+    }
+
+    @Test
     @DisplayName("Creating a game saves both players")
     void creatingGameShouldSavePlayers() {
         Response response = operation.execute(players);
