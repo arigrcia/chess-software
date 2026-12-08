@@ -1,6 +1,7 @@
 package software.ulpgc.chess.infrastructure.swing;
 
 import software.ulpgc.chess.architecture.model.BoardLayout;
+import software.ulpgc.chess.architecture.model.GameState;
 import software.ulpgc.chess.architecture.model.MoveSelection;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 
@@ -15,6 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
 public class BoardPanel extends JPanel {
@@ -27,13 +29,15 @@ public class BoardPanel extends JPanel {
     private static final String SYMBOLS = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
     private final GameGateway gateway;
     private final String game;
+    private final Consumer<GameState> listener;
     private BoardLayout layout;
     private MoveSelection selection = MoveSelection.EMPTY;
 
-    public BoardPanel(GameGateway gateway, String game) {
+    public BoardPanel(GameGateway gateway, String game, Consumer<GameState> listener) {
         this.gateway = gateway;
         this.game = game;
-        this.layout = gateway.load(game).board();
+        this.listener = listener;
+        refresh();
         setPreferredSize(new Dimension(8 * SQUARE, 8 * SQUARE));
         addMouseListener(new MouseAdapter() {
             @Override
@@ -55,8 +59,14 @@ public class BoardPanel extends JPanel {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Move rejected", JOptionPane.WARNING_MESSAGE);
         }
-        layout = gateway.load(game).board();
+        refresh();
         selection = MoveSelection.EMPTY;
+    }
+
+    private void refresh() {
+        GameState state = gateway.load(game);
+        layout = state.board();
+        listener.accept(state);
     }
 
     @Override
