@@ -25,7 +25,7 @@ public class HttpGameGatewayTest {
             {"id":"game-1","white":"alice","black":"bob","moves":["e2e4"],\
             "board":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR","turn":"Black","status":"InProgress","created":"2026-12-07"}""";
     private static final Map<String, String> ANSWERS = Map.of(
-            "POST /games?white=alice&black=bob", "201 game-1",
+            "POST /games?id=game-1&white=alice&black=bob", "201 game-1",
             "GET /games/game-1", "200 " + GAME,
             "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5");
 
@@ -46,9 +46,16 @@ public class HttpGameGatewayTest {
     }
 
     @Test
-    @DisplayName("Creating a game answers the id given by game-service")
+    @DisplayName("Creating a game sends its id and answers it")
     void creatingShouldAnswerId() {
-        assertThat(gateway.create("alice", "bob")).isEqualTo("game-1");
+        assertThat(gateway.create("game-1", "alice", "bob")).isEqualTo("game-1");
+    }
+
+    @Test
+    @DisplayName("A game exists only if game-service finds it")
+    void existsShouldAskGameService() {
+        assertThat(gateway.exists("game-1")).isTrue();
+        assertThat(gateway.exists("game-2")).isFalse();
     }
 
     @Test

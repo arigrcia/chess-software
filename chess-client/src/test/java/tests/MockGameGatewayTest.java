@@ -19,7 +19,7 @@ public class MockGameGatewayTest {
     @Test
     @DisplayName("A new game starts with the initial board and white to move")
     void newGameShouldStartWithInitialBoard() {
-        GameState state = gateway.load(gateway.create("alice", "bob"));
+        GameState state = gateway.load(gateway.create("game-1", "alice", "bob"));
 
         assertThat(state.board()).isEqualTo(BoardLayout.INITIAL);
         assertThat(state.turn()).isEqualTo("White");
@@ -29,12 +29,22 @@ public class MockGameGatewayTest {
     @Test
     @DisplayName("Playing records the move and passes the turn")
     void playingShouldRecordMoveAndPassTurn() {
-        String id = gateway.create("alice", "bob");
+        String id = gateway.create("game-1", "alice", "bob");
 
         gateway.play(id, "e2e4");
 
         assertThat(gateway.load(id).moves()).containsExactly("e2e4");
         assertThat(gateway.load(id).turn()).isEqualTo("Black");
+    }
+
+    @Test
+    @DisplayName("A game exists only after it is created")
+    void gameShouldExistAfterCreation() {
+        assertThat(gateway.exists("game-1")).isFalse();
+
+        gateway.create("game-1", "alice", "bob");
+
+        assertThat(gateway.exists("game-1")).isTrue();
     }
 
     @Test
