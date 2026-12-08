@@ -15,7 +15,7 @@ public record NewGameOperation(GameStore store) implements Operation {
     @Override
     public Response execute(Input input) {
         GameRecord game = GameRecord.start(
-                UUID.randomUUID().toString(),
+                Optional.ofNullable(input.get("id")).orElseGet(() -> UUID.randomUUID().toString()),
                 required(input, "white"),
                 required(input, "black"),
                 Instant.now().toString());
