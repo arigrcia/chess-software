@@ -6,7 +6,6 @@ import software.ulpgc.chess.architecture.ports.GameGateway;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
@@ -14,10 +13,14 @@ public class MockGameGateway implements GameGateway {
     private final Map<String, List<String>> games = new ConcurrentHashMap<>();
 
     @Override
-    public String create(String white, String black) {
-        String id = UUID.randomUUID().toString();
+    public String create(String id, String white, String black) {
         games.put(id, List.of());
         return id;
+    }
+
+    @Override
+    public boolean exists(String id) {
+        return games.containsKey(id);
     }
 
     @Override

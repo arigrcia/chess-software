@@ -4,7 +4,9 @@ import software.ulpgc.chess.architecture.model.GameState;
 
 public interface GameGateway {
 
-    String create(String white, String black);
+    String create(String id, String white, String black);
+
+    boolean exists(String id);
 
     GameState load(String id);
 

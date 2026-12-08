@@ -21,19 +21,28 @@ public record HttpGameGateway(String url) implements GameGateway {
     private static final Gson GSON = new Gson();
 
     @Override
-    public String create(String white, String black) {
-        return send(post("/games?white=" + encode(white) + "&black=" + encode(black)));
+    public String create(String id, String white, String black) {
+        return send(post("/games?id=" + encode(id) + "&white=" + encode(white) + "&black=" + encode(black)));
+    }
+
+    @Override
+    public boolean exists(String id) {
+        return exchange(get(id)).statusCode() < 400;
     }
 
     @Override
     public GameState load(String id) {
-        View view = GSON.fromJson(send(HttpRequest.newBuilder(URI.create(url + "/games/" + id)).GET().build()), View.class);
+        View view = GSON.fromJson(send(get(id)), View.class);
         return new GameState(view.id(), BoardLayout.of(view.board()), view.turn(), view.status(), view.moves());
     }
 
     @Override
     public void play(String id, String move) {
         send(post("/games/" + id + "/moves?move=" + encode(move)));
+    }
+
+    private HttpRequest get(String id) {
+        return HttpRequest.newBuilder(URI.create(url + "/games/" + encode(id))).GET().build();
     }
 
     private HttpRequest post(String path) {
