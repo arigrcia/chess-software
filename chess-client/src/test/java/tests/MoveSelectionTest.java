@@ -54,4 +54,21 @@ public class MoveSelectionTest {
 
         assertThat(selection.origin()).isEmpty();
     }
+
+    @Test
+    @DisplayName("Clicking another own piece changes the origin instead of making a move")
+    void ownPieceShouldChangeOrigin() {
+        MoveSelection selection = MoveSelection.EMPTY.click(4, 6, board).click(3, 6, board);
+
+        assertThat(selection.origin()).contains("d2");
+        assertThat(selection.move()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Clicking an opponent piece completes the move")
+    void opponentPieceShouldCompleteMove() {
+        MoveSelection selection = MoveSelection.EMPTY.click(4, 6, board).click(4, 1, board);
+
+        assertThat(selection.move()).contains("e2e7");
+    }
 }
