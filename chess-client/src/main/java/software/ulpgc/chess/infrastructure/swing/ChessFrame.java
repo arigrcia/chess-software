@@ -4,16 +4,18 @@ import software.ulpgc.chess.architecture.ports.GameGateway;
 
 import javax.swing.JFrame;
 import javax.swing.WindowConstants;
-import java.util.UUID;
 
 public class ChessFrame extends JFrame {
 
-    public ChessFrame(GameGateway gateway) {
-        super("Chess");
+    public ChessFrame(GameGateway gateway, String game, String player) {
+        super("Chess - " + player);
+        GameMonitor monitor = new GameMonitor(gateway, game);
+        monitor.subscribe(state -> setTitle("Chess - " + player + " - " + state.summary()));
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        add(new BoardPanel(gateway, gateway.create(UUID.randomUUID().toString(), "white", "black"), state -> setTitle("Chess - " + state.summary())));
+        add(new BoardPanel(gateway, game, monitor));
         pack();
         setResizable(false);
         setLocationRelativeTo(null);
+        monitor.start();
     }
 }

@@ -16,7 +16,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
 public class BoardPanel extends JPanel {
@@ -29,15 +28,15 @@ public class BoardPanel extends JPanel {
     private static final String SYMBOLS = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
     private final GameGateway gateway;
     private final String game;
-    private final Consumer<GameState> listener;
-    private BoardLayout layout;
+    private final GameMonitor monitor;
+    private BoardLayout layout = BoardLayout.INITIAL;
     private MoveSelection selection = MoveSelection.EMPTY;
 
-    public BoardPanel(GameGateway gateway, String game, Consumer<GameState> listener) {
+    public BoardPanel(GameGateway gateway, String game, GameMonitor monitor) {
         this.gateway = gateway;
         this.game = game;
-        this.listener = listener;
-        refresh();
+        this.monitor = monitor;
+        monitor.subscribe(this::show);
         setPreferredSize(new Dimension(8 * SQUARE, 8 * SQUARE));
         addMouseListener(new MouseAdapter() {
             @Override
@@ -45,6 +44,11 @@ public class BoardPanel extends JPanel {
                 select(event.getX() / SQUARE, event.getY() / SQUARE);
             }
         });
+    }
+
+    private void show(GameState state) {
+        layout = state.board();
+        repaint();
     }
 
     private void select(int column, int row) {
@@ -59,14 +63,8 @@ public class BoardPanel extends JPanel {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Move rejected", JOptionPane.WARNING_MESSAGE);
         }
-        refresh();
         selection = MoveSelection.EMPTY;
-    }
-
-    private void refresh() {
-        GameState state = gateway.load(game);
-        layout = state.board();
-        listener.accept(state);
+        monitor.refresh();
     }
 
     @Override
