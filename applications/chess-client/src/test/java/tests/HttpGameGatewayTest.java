@@ -27,7 +27,9 @@ public class HttpGameGatewayTest {
     private static final Map<String, String> ANSWERS = Map.of(
             "POST /games?id=game-1&white=alice&black=bob", "201 game-1",
             "GET /games/game-1", "200 " + GAME,
-            "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5");
+            "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5",
+            "GET /games/game-1/moves?from=e7", "200 e6 e5",
+            "GET /games/game-1/moves?from=e2", "200 ");
 
     private HttpServer server;
     private GameGateway gateway;
@@ -76,6 +78,18 @@ public class HttpGameGatewayTest {
         assertThatThrownBy(() -> gateway.play("game-1", "e7e4"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Invalid move");
+    }
+
+    @Test
+    @DisplayName("The legal destinations of a piece come from game-service")
+    void destinationsShouldComeFromGameService() {
+        assertThat(gateway.destinations("game-1", "e7")).containsExactly("e6", "e5");
+    }
+
+    @Test
+    @DisplayName("A piece without legal destinations gets an empty list")
+    void pieceWithoutDestinationsShouldGetEmptyList() {
+        assertThat(gateway.destinations("game-1", "e2")).isEmpty();
     }
 
     private void answer(HttpExchange exchange) throws IOException {

@@ -48,6 +48,12 @@ public class MockGameGatewayTest {
     }
 
     @Test
+    @DisplayName("The mock does not know the rules, so it gives no destinations")
+    void mockShouldGiveNoDestinations() {
+        assertThat(gateway.destinations(gateway.create("game-1", "alice", "bob"), "e2")).isEmpty();
+    }
+
+    @Test
     @DisplayName("A game state keeps its own copy of the moves")
     void gameStateShouldCopyMoves() {
         List<String> moves = new ArrayList<>(List.of("e2e4"));
