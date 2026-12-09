@@ -6,6 +6,7 @@ import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.domain.GameRecord;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
 import software.ulpgc.chess.architecture.domain.errors.ErrorCode;
+import software.ulpgc.chess.architecture.model.Move;
 import software.ulpgc.chess.architecture.operations.NewGameOperation;
 import software.ulpgc.chess.architecture.operations.Response;
 import software.ulpgc.chess.architecture.ports.GameStore;
@@ -77,5 +78,16 @@ public class NewGameOperationTest {
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.MissingData);
+    }
+
+    @Test
+    @DisplayName("Creating a game with an existing id fails and keeps the existing game")
+    void creatingGameWithExistingIdShouldFail() {
+        Operation.Input room = Map.of("id", "room-1", "white", "alice", "black", "bob")::get;
+        operation.execute(room);
+        store.save(store.load("room-1").orElseThrow().play(Move.of("e2e4")));
+
+        assertThatThrownBy(() -> operation.execute(room)).isInstanceOf(DomainException.class);
+        assertThat(store.load("room-1")).map(GameRecord::moves).contains(List.of("e2e4"));
     }
 }
