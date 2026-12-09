@@ -5,6 +5,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.domain.errors.DomainException;
+import software.ulpgc.chess.architecture.operations.GamePositionsOperation;
 import software.ulpgc.chess.architecture.operations.GameQueryOperation;
 import software.ulpgc.chess.architecture.operations.LegalMovesOperation;
 import software.ulpgc.chess.architecture.operations.MoveOperation;
@@ -25,6 +26,7 @@ public record GameServer(GameStore store) {
         config.routes.get("/games/{id}", context -> execute(context, new GameQueryOperation(store, new FenBoardSerializer(), new GsonViewSerializer())));
         config.routes.post("/games/{id}/moves", context -> execute(context, new MoveOperation(store)));
         config.routes.get("/games/{id}/moves", context -> execute(context, new LegalMovesOperation(store)));
+        config.routes.get("/games/{id}/positions", context -> execute(context, new GamePositionsOperation(store, new FenBoardSerializer(), new GsonViewSerializer())));
         config.routes.exception(DomainException.class, (error, context) -> context.status(error.code().status()).result(error.getMessage()));
     }
 
