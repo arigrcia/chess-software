@@ -54,6 +54,16 @@ public class MockGameGatewayTest {
     }
 
     @Test
+    @DisplayName("The mock gives one position more than moves played")
+    void mockShouldGiveOnePositionPerMovePlusStart() {
+        String id = gateway.create("game-1", "alice", "bob");
+
+        gateway.play(id, "e2e4");
+
+        assertThat(gateway.positions(id)).hasSize(2);
+    }
+
+    @Test
     @DisplayName("A game state keeps its own copy of the moves")
     void gameStateShouldCopyMoves() {
         List<String> moves = new ArrayList<>(List.of("e2e4"));

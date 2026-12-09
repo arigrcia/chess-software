@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.chess.architecture.model.BoardLayout;
 import software.ulpgc.chess.architecture.model.GameState;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 import software.ulpgc.chess.infrastructure.adapters.HttpGameGateway;
@@ -29,7 +30,8 @@ public class HttpGameGatewayTest {
             "GET /games/game-1", "200 " + GAME,
             "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5",
             "GET /games/game-1/moves?from=e7", "200 e6 e5",
-            "GET /games/game-1/moves?from=e2", "200 ");
+            "GET /games/game-1/moves?from=e2", "200 ",
+            "GET /games/game-1/positions", "200 [\"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR\",\"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR\"]");
 
     private HttpServer server;
     private GameGateway gateway;
@@ -90,6 +92,15 @@ public class HttpGameGatewayTest {
     @DisplayName("A piece without legal destinations gets an empty list")
     void pieceWithoutDestinationsShouldGetEmptyList() {
         assertThat(gateway.destinations("game-1", "e2")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("The positions of a game come from game-service as boards")
+    void positionsShouldBecomeBoards() {
+        assertThat(gateway.positions("game-1"))
+                .hasSize(2)
+                .first().isEqualTo(BoardLayout.INITIAL);
+        assertThat(gateway.positions("game-1").getLast().pieceAt(4, 4)).contains('P');
     }
 
     private void answer(HttpExchange exchange) throws IOException {
