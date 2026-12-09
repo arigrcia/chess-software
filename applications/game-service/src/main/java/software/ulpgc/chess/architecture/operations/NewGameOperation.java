@@ -14,8 +14,12 @@ public record NewGameOperation(GameStore store) implements Operation {
 
     @Override
     public Response execute(Input input) {
+        String id = Optional.ofNullable(input.get("id")).orElseGet(() -> UUID.randomUUID().toString());
+        store.load(id).ifPresent(existing -> {
+            throw new DomainException(ErrorCode.GameExists, "Game " + id + " already exists");
+        });
         GameRecord game = GameRecord.start(
-                Optional.ofNullable(input.get("id")).orElseGet(() -> UUID.randomUUID().toString()),
+                id,
                 required(input, "white"),
                 required(input, "black"),
                 Instant.now().toString());

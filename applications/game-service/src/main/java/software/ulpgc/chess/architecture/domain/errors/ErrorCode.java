@@ -5,7 +5,8 @@ public enum ErrorCode {
     InvalidMove(400),
     GameNotFound(404),
     RoomNotFound(404),
-    RoomFull(409);
+    RoomFull(409),
+    GameExists(409);
 
     private final int status;
 
