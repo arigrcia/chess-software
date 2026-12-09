@@ -2,6 +2,8 @@ package software.ulpgc.chess.architecture.ports;
 
 import software.ulpgc.chess.architecture.model.GameState;
 
+import java.util.List;
+
 public interface GameGateway {
 
     String create(String id, String white, String black);
@@ -11,4 +13,6 @@ public interface GameGateway {
     GameState load(String id);
 
     void play(String id, String move);
+
+    List<String> destinations(String id, String from);
 }

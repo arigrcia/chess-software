@@ -16,6 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 import java.util.stream.IntStream;
 
 public class BoardPanel extends JPanel {
@@ -23,6 +24,7 @@ public class BoardPanel extends JPanel {
     private static final Color LIGHT = new Color(240, 217, 181);
     private static final Color DARK = new Color(181, 136, 99);
     private static final Color SELECTED = new Color(246, 246, 105);
+    private static final Color DESTINATION = new Color(130, 200, 110);
     private static final Font PIECES = new Font("Segoe UI Symbol", Font.PLAIN, 48);
     private static final String LETTERS = "KQRBNPkqrbnp";
     private static final String SYMBOLS = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
@@ -31,6 +33,7 @@ public class BoardPanel extends JPanel {
     private final GameMonitor monitor;
     private BoardLayout layout = BoardLayout.INITIAL;
     private MoveSelection selection = MoveSelection.EMPTY;
+    private List<String> destinations = List.of();
 
     public BoardPanel(GameGateway gateway, String game, GameMonitor monitor) {
         this.gateway = gateway;
@@ -54,6 +57,7 @@ public class BoardPanel extends JPanel {
     private void select(int column, int row) {
         selection = selection.click(column, row, layout);
         selection.move().ifPresent(this::play);
+        destinations = selection.origin().map(from -> gateway.destinations(game, from)).orElse(List.of());
         repaint();
     }
 
@@ -82,9 +86,11 @@ public class BoardPanel extends JPanel {
     }
 
     private Color colorOf(int column, int row) {
+        String square = MoveSelection.nameOf(column, row);
         return selection.origin()
-                .filter(MoveSelection.nameOf(column, row)::equals)
-                .map(square -> SELECTED)
+                .filter(square::equals)
+                .map(origin -> SELECTED)
+                .or(() -> destinations.stream().filter(square::equals).findFirst().map(destination -> DESTINATION))
                 .orElse((column + row) % 2 == 0 ? LIGHT : DARK);
     }
 

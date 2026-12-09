@@ -13,6 +13,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +40,14 @@ public record HttpGameGateway(String url) implements GameGateway {
     @Override
     public void play(String id, String move) {
         send(post("/games/" + id + "/moves?move=" + encode(move)));
+    }
+
+    @Override
+    public List<String> destinations(String id, String from) {
+        String path = "/games/" + encode(id) + "/moves?from=" + encode(from);
+        return Arrays.stream(send(HttpRequest.newBuilder(URI.create(url + path)).GET().build()).split(" "))
+                .filter(square -> !square.isEmpty())
+                .toList();
     }
 
     private HttpRequest get(String id) {
