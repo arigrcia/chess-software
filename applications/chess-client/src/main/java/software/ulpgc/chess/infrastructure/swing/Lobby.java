@@ -21,12 +21,12 @@ import java.util.function.Consumer;
 
 public class Lobby {
     private static final String TITLE = "Chess";
-    private static final String[] OPTIONS = {"Create room", "Join room"};
+    private static final String[] OPTIONS = {"Create room", "Join room", "Replay game"};
     private static final int WAIT_MILLISECONDS = 1000;
     private final UserGateway users;
     private final RoomGateway rooms;
     private final GameGateway games;
-    private final List<Consumer<String>> actions = List.of(this::open, this::join);
+    private final List<Consumer<String>> actions = List.of(this::open, this::join, this::replay);
 
     public Lobby(UserGateway users, RoomGateway rooms, GameGateway games) {
         this.users = users;
@@ -71,8 +71,15 @@ public class Lobby {
         });
     }
 
+    private void replay(String name) {
+        ask("Game id").ifPresent(game -> attempt(() -> show(new ReplayFrame(games, game), name)));
+    }
+
     private void play(String game, String name) {
-        ChessFrame frame = new ChessFrame(games, game, name);
+        show(new ChessFrame(games, game, name), name);
+    }
+
+    private void show(JFrame frame, String name) {
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent event) {
