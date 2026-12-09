@@ -44,4 +44,16 @@ public class ReplayTest {
 
         assertThat(replay.step()).isZero();
     }
+
+    @Test
+    @DisplayName("Going back from the starting position stays there")
+    void previousAtStartShouldStay() {
+        assertThat(replay.previous().board()).isEqualTo(BoardLayout.INITIAL);
+    }
+
+    @Test
+    @DisplayName("Going forward from the last position stays there")
+    void nextAtEndShouldStay() {
+        assertThat(replay.next().next().next().board()).isEqualTo(AFTER_E5);
+    }
 }
