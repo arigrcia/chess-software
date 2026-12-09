@@ -50,6 +50,14 @@ public record HttpGameGateway(String url) implements GameGateway {
                 .toList();
     }
 
+    @Override
+    public List<BoardLayout> positions(String id) {
+        String path = "/games/" + encode(id) + "/positions";
+        return Arrays.stream(GSON.fromJson(send(HttpRequest.newBuilder(URI.create(url + path)).GET().build()), String[].class))
+                .map(BoardLayout::of)
+                .toList();
+    }
+
     private HttpRequest get(String id) {
         return HttpRequest.newBuilder(URI.create(url + "/games/" + encode(id))).GET().build();
     }

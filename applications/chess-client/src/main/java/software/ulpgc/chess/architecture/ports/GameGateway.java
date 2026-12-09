@@ -1,5 +1,6 @@
 package software.ulpgc.chess.architecture.ports;
 
+import software.ulpgc.chess.architecture.model.BoardLayout;
 import software.ulpgc.chess.architecture.model.GameState;
 
 import java.util.List;
@@ -15,4 +16,6 @@ public interface GameGateway {
     void play(String id, String move);
 
     List<String> destinations(String id, String from);
+
+    List<BoardLayout> positions(String id);
 }

@@ -4,6 +4,7 @@ import software.ulpgc.chess.architecture.model.BoardLayout;
 import software.ulpgc.chess.architecture.model.GameState;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,5 +38,10 @@ public class MockGameGateway implements GameGateway {
     @Override
     public List<String> destinations(String id, String from) {
         return List.of();
+    }
+
+    @Override
+    public List<BoardLayout> positions(String id) {
+        return Collections.nCopies(games.getOrDefault(id, List.of()).size() + 1, BoardLayout.INITIAL);
     }
 }
