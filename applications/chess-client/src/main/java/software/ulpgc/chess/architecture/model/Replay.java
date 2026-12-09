@@ -15,11 +15,11 @@ public record Replay(List<BoardLayout> positions, List<String> moves, int step) 
     }
 
     public Replay next() {
-        return new Replay(positions, moves, step + 1);
+        return new Replay(positions, moves, Math.min(step + 1, positions.size() - 1));
     }
 
     public Replay previous() {
-        return new Replay(positions, moves, step - 1);
+        return new Replay(positions, moves, Math.max(step - 1, 0));
     }
 
     public BoardLayout board() {
