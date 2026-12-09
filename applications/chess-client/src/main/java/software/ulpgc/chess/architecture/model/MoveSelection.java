@@ -12,9 +12,11 @@ public record MoveSelection(List<String> squares) {
 
     public MoveSelection click(int column, int row, BoardLayout board) {
         String square = nameOf(column, row);
-        return squares.size() == 1
-                ? new MoveSelection(List.of(squares.getFirst(), square))
-                : board.pieceAt(column, row).map(piece -> new MoveSelection(List.of(square))).orElse(EMPTY);
+        Optional<Character> target = board.pieceAt(column, row);
+        return origin()
+                .filter(from -> !sameSide(board.pieceAt(from), target))
+                .map(from -> new MoveSelection(List.of(from, square)))
+                .orElseGet(() -> target.map(piece -> new MoveSelection(List.of(square))).orElse(EMPTY));
     }
 
     public Optional<String> origin() {
@@ -27,5 +29,9 @@ public record MoveSelection(List<String> squares) {
 
     public static String nameOf(int column, int row) {
         return "" + (char) ('a' + column) + (8 - row);
+    }
+
+    private static boolean sameSide(Optional<Character> first, Optional<Character> second) {
+        return first.flatMap(one -> second.map(other -> Character.isUpperCase(one) == Character.isUpperCase(other))).orElse(false);
     }
 }

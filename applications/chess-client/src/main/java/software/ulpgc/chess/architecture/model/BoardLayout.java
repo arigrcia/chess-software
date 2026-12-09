@@ -26,4 +26,8 @@ public record BoardLayout(List<String> rows) {
     public Optional<Character> pieceAt(int column, int row) {
         return Optional.of(rows.get(row).charAt(column)).filter(symbol -> symbol != EMPTY);
     }
+
+    public Optional<Character> pieceAt(String square) {
+        return pieceAt(square.charAt(0) - 'a', '8' - square.charAt(1));
+    }
 }
