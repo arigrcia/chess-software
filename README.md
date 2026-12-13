@@ -154,6 +154,20 @@ sequenceDiagram
     Games-->>ClientB: 200 tablero tras e2e4
 ```
 
+## Capturas
+
+**Sala.** Quien crea la sala ve su id y espera a que se una el rival.
+
+![Ventana de espera con el id de la sala](docs/screenshots/room.png)
+
+**Tablero.** Partida en curso: la pieza seleccionada en amarillo y sus destinos legales en verde.
+
+![Tablero con un alfil seleccionado y sus destinos en verde](docs/screenshots/board.png)
+
+**Historial.** Repetición de una partida guardada, jugada a jugada.
+
+![Repetición de una partida con los botones para avanzar y retroceder](docs/screenshots/replay.png)
+
 ## Contrato HTTP
 
 Todos los errores responden con su código de estado y un mensaje en texto plano.
