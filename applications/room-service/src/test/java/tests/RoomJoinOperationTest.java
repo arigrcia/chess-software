@@ -63,4 +63,14 @@ public class RoomJoinOperationTest {
                 .isEqualTo(ErrorCode.RoomFull);
         assertThat(store.load("room-1")).map(Room::players).contains(List.of("alice", "bob"));
     }
+
+    @Test
+    @DisplayName("A player cannot join the room they already are in")
+    void playerShouldNotJoinOwnRoom() {
+        store.save(Room.open("room-1", "alice"));
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "room-1", "player", "alice")::get))
+                .isInstanceOf(DomainException.class);
+        assertThat(store.load("room-1")).map(Room::players).contains(List.of("alice"));
+    }
 }
