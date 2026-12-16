@@ -28,7 +28,7 @@ public class MoveOperationTest {
     void playingMoveShouldAnswerOkAndSaveIt() {
         store.save(newGame);
 
-        Response response = operation.execute(Map.of("id", "game-1", "move", "e2e4")::get);
+        Response response = operation.execute(Map.of("id", "game-1", "move", "e2e4", "player", "alice")::get);
 
         assertThat(response.status()).isEqualTo(200);
         assertThat(store.load("game-1")).map(GameRecord::moves).contains(List.of("e2e4"));
@@ -39,7 +39,7 @@ public class MoveOperationTest {
     void movesShouldBeSavedInOrder() {
         store.save(newGame.play(Move.of("e2e4")));
 
-        operation.execute(Map.of("id", "game-1", "move", "e7e5")::get);
+        operation.execute(Map.of("id", "game-1", "move", "e7e5", "player", "bob")::get);
 
         assertThat(store.load("game-1")).map(GameRecord::moves).contains(List.of("e2e4", "e7e5"));
     }
@@ -47,7 +47,7 @@ public class MoveOperationTest {
     @Test
     @DisplayName("Playing in an unknown game fails with GameNotFound")
     void playingInUnknownGameShouldFail() {
-        assertThatThrownBy(() -> operation.execute(Map.of("id", "missing", "move", "e2e4")::get))
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "missing", "move", "e2e4", "player", "alice")::get))
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.GameNotFound);
@@ -69,7 +69,7 @@ public class MoveOperationTest {
     void illegalMoveShouldFailAndNotBeSaved() {
         store.save(newGame);
 
-        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e5")::get))
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e5", "player", "alice")::get))
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.InvalidMove);
@@ -81,7 +81,7 @@ public class MoveOperationTest {
     void movingOpponentPieceShouldFail() {
         store.save(newGame);
 
-        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e7e5")::get))
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e7e5", "player", "alice")::get))
                 .isInstanceOf(DomainException.class)
                 .extracting(error -> ((DomainException) error).code())
                 .isEqualTo(ErrorCode.InvalidMove);
@@ -92,7 +92,7 @@ public class MoveOperationTest {
     void illegalMoveShouldBeReportedWithArrow() {
         store.save(newGame);
 
-        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "c2d3")::get))
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "c2d3", "player", "alice")::get))
                 .hasMessage("Illegal move c2 -> d3");
     }
 
@@ -102,7 +102,20 @@ public class MoveOperationTest {
         store.save(newGame);
 
         assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e4", "player", "bob")::get))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.NotYourTurn);
         assertThat(store.load("game-1")).map(GameRecord::moves).contains(List.of());
+    }
+
+    @Test
+    @DisplayName("Playing without saying who plays fails with MissingData")
+    void playingWithoutPlayerShouldFail() {
+        store.save(newGame);
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e4")::get))
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.MissingData);
     }
 }

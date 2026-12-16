@@ -59,4 +59,11 @@ public class GameRecordTest {
         assertThatThrownBy(() -> GameRecord.start("game-1", null, "bob", "2026-12-04T19:00:00Z"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @DisplayName("The player to move changes after every move")
+    void playerToMoveShouldAlternate() {
+        assertThat(newGame.playerToMove()).isEqualTo("alice");
+        assertThat(newGame.play(Move.of("e2e4")).playerToMove()).isEqualTo("bob");
+    }
 }

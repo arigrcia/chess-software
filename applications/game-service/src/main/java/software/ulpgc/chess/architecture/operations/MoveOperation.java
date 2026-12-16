@@ -16,8 +16,12 @@ public record MoveOperation(GameStore store) implements Operation {
     public Response execute(Input input) {
         String id = required(input, "id");
         Move move = Move.of(required(input, "move"));
+        String player = required(input, "player");
         GameRecord game = store.load(id)
                 .orElseThrow(() -> new DomainException(ErrorCode.GameNotFound, "No game with id " + id));
+        Optional.of(game.playerToMove())
+                .filter(player::equals)
+                .orElseThrow(() -> new DomainException(ErrorCode.NotYourTurn, "It is not the turn of " + player));
         GameRecord updated = Optional.of(move)
                 .filter(new MoveValidator(game.game().current())::isValid)
                 .map(game::play)

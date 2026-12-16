@@ -2,6 +2,7 @@ package software.ulpgc.chess.architecture.domain;
 
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.board.Color;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,10 @@ public record GameRecord(String id, String white, String black, List<String> mov
         return moves.stream()
                 .map(Move::of)
                 .reduce(Game.start(), Game::play, (previous, next) -> next);
+    }
+
+    public String playerToMove() {
+        return game().current().sideToMove() == Color.White ? white : black;
     }
 
     public GameRecord play(Move move) {

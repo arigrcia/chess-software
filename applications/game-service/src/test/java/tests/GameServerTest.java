@@ -53,7 +53,7 @@ public class GameServerTest {
     void postingLegalMoveShouldAnswerOk() throws Exception {
         String id = post("/games?white=alice&black=bob").body();
 
-        HttpResponse<String> response = post("/games/" + id + "/moves?move=e2e4");
+        HttpResponse<String> response = post("/games/" + id + "/moves?move=e2e4&player=alice");
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).isEqualTo("e2e4");
@@ -64,7 +64,7 @@ public class GameServerTest {
     void postingIllegalMoveShouldAnswerBadRequest() throws Exception {
         String id = post("/games?white=alice&black=bob").body();
 
-        assertThat(post("/games/" + id + "/moves?move=e2e5").statusCode()).isEqualTo(400);
+        assertThat(post("/games/" + id + "/moves?move=e2e5&player=alice").statusCode()).isEqualTo(400);
     }
 
     @Test
