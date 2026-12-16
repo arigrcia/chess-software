@@ -95,4 +95,14 @@ public class MoveOperationTest {
         assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "c2d3")::get))
                 .hasMessage("Illegal move c2 -> d3");
     }
+
+    @Test
+    @DisplayName("A player cannot move when it is the rival's turn")
+    void playerShouldNotMoveInRivalTurn() {
+        store.save(newGame);
+
+        assertThatThrownBy(() -> operation.execute(Map.of("id", "game-1", "move", "e2e4", "player", "bob")::get))
+                .isInstanceOf(DomainException.class);
+        assertThat(store.load("game-1")).map(GameRecord::moves).contains(List.of());
+    }
 }
