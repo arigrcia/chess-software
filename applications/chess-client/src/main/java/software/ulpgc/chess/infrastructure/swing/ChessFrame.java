@@ -12,7 +12,7 @@ public class ChessFrame extends JFrame {
         GameMonitor monitor = new GameMonitor(gateway, game);
         monitor.subscribe(state -> setTitle("Chess - " + player + " - " + state.summary()));
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        add(new BoardPanel(gateway, game, monitor));
+        add(new BoardPanel(gateway, game, player, monitor));
         pack();
         setResizable(false);
         setLocationRelativeTo(null);

@@ -31,7 +31,7 @@ public class MockGameGateway implements GameGateway {
     }
 
     @Override
-    public void play(String id, String move) {
+    public void play(String id, String player, String move) {
         games.merge(id, List.of(move), (played, next) -> Stream.concat(played.stream(), next.stream()).toList());
     }
 

@@ -31,7 +31,7 @@ public class MockGameGatewayTest {
     void playingShouldRecordMoveAndPassTurn() {
         String id = gateway.create("game-1", "alice", "bob");
 
-        gateway.play(id, "e2e4");
+        gateway.play(id, "alice", "e2e4");
 
         assertThat(gateway.load(id).moves()).containsExactly("e2e4");
         assertThat(gateway.load(id).turn()).isEqualTo("Black");
@@ -58,7 +58,7 @@ public class MockGameGatewayTest {
     void mockShouldGiveOnePositionPerMovePlusStart() {
         String id = gateway.create("game-1", "alice", "bob");
 
-        gateway.play(id, "e2e4");
+        gateway.play(id, "alice", "e2e4");
 
         assertThat(gateway.positions(id)).hasSize(2);
     }

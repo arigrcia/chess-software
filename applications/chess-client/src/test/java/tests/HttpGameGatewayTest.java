@@ -28,7 +28,7 @@ public class HttpGameGatewayTest {
     private static final Map<String, String> ANSWERS = Map.of(
             "POST /games?id=game-1&white=alice&black=bob", "201 game-1",
             "GET /games/game-1", "200 " + GAME,
-            "POST /games/game-1/moves?move=e7e5", "200 e2e4 e7e5",
+            "POST /games/game-1/moves?move=e7e5&player=bob", "200 e2e4 e7e5",
             "GET /games/game-1/moves?from=e7", "200 e6 e5",
             "GET /games/game-1/moves?from=e2", "200 ",
             "GET /games/game-1/positions", "200 [\"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR\",\"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR\"]");
@@ -75,9 +75,9 @@ public class HttpGameGatewayTest {
     @Test
     @DisplayName("A move rejected by game-service raises an error with its message")
     void rejectedMoveShouldRaiseError() {
-        gateway.play("game-1", "e7e5");
+        gateway.play("game-1", "bob", "e7e5");
 
-        assertThatThrownBy(() -> gateway.play("game-1", "e7e4"))
+        assertThatThrownBy(() -> gateway.play("game-1", "bob", "e7e4"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Invalid move");
     }

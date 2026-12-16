@@ -30,8 +30,8 @@ public record HttpGameGateway(String url) implements GameGateway {
     }
 
     @Override
-    public void play(String id, String move) {
-        connection().post("/games/" + encode(id) + "/moves?move=" + encode(move));
+    public void play(String id, String player, String move) {
+        connection().post("/games/" + encode(id) + "/moves?move=" + encode(move) + "&player=" + encode(player));
     }
 
     @Override

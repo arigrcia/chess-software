@@ -14,13 +14,15 @@ public class BoardPanel extends BoardView {
     private static final Color DESTINATION = new Color(130, 200, 110);
     private final GameGateway gateway;
     private final String game;
+    private final String player;
     private final GameMonitor monitor;
     private MoveSelection selection = MoveSelection.EMPTY;
     private List<String> destinations = List.of();
 
-    public BoardPanel(GameGateway gateway, String game, GameMonitor monitor) {
+    public BoardPanel(GameGateway gateway, String game, String player, GameMonitor monitor) {
         this.gateway = gateway;
         this.game = game;
+        this.player = player;
         this.monitor = monitor;
         monitor.subscribe(state -> display(state.board()));
         addMouseListener(new MouseAdapter() {
@@ -40,7 +42,7 @@ public class BoardPanel extends BoardView {
 
     private void play(String move) {
         try {
-            gateway.play(game, move);
+            gateway.play(game, player, move);
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Move rejected", JOptionPane.WARNING_MESSAGE);
         }

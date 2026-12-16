@@ -13,7 +13,7 @@ public interface GameGateway {
 
     GameState load(String id);
 
-    void play(String id, String move);
+    void play(String id, String player, String move);
 
     List<String> destinations(String id, String from);
 

@@ -37,7 +37,7 @@ public class GameMonitorTest {
         List<GameState> states = new CopyOnWriteArrayList<>();
         monitor.subscribe(states::add);
 
-        gateway.play("game-1", "e2e4");
+        gateway.play("game-1", "alice", "e2e4");
         monitor.refresh();
 
         assertThat(states.getLast().moves()).containsExactly("e2e4");
