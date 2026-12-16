@@ -53,6 +53,15 @@ public class UserOperationTest {
     }
 
     @Test
+    @DisplayName("Registering a name with symbols or spaces is rejected")
+    void registeringNameWithSymbolsShouldBeRejected() {
+        assertThatThrownBy(() -> new NewUserOperation(store).execute(Map.of("name", "a/b")::get))
+                .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> new NewUserOperation(store).execute(Map.of("name", "ana maria")::get))
+                .isInstanceOf(DomainException.class);
+    }
+
+    @Test
     @DisplayName("A connected user is reported as connected")
     void connectedUserShouldBeReportedConnected() {
         new NewUserOperation(store).execute(alice);
