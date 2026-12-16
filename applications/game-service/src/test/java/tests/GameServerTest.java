@@ -68,6 +68,24 @@ public class GameServerTest {
     }
 
     @Test
+    @DisplayName("A badly written move answers 400")
+    void postingMalformedMoveShouldAnswerBadRequest() throws Exception {
+        String id = post("/games?white=alice&black=bob").body();
+
+        assertThat(post("/games/" + id + "/moves?move=e2&player=alice").statusCode()).isEqualTo(400);
+        assertThat(post("/games/" + id + "/moves?move=e9e4&player=alice").statusCode()).isEqualTo(400);
+        assertThat(post("/games/" + id + "/moves?move=e2e2&player=alice").statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("Asking the destinations of an unknown square answers 400")
+    void gettingDestinationsOfUnknownSquareShouldAnswerBadRequest() throws Exception {
+        String id = post("/games?white=alice&black=bob").body();
+
+        assertThat(get("/games/" + id + "/moves?from=z9").statusCode()).isEqualTo(400);
+    }
+
+    @Test
     @DisplayName("An unknown game answers 404")
     void gettingUnknownGameShouldAnswerNotFound() throws Exception {
         assertThat(get("/games/missing").statusCode()).isEqualTo(404);
