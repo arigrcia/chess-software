@@ -19,6 +19,9 @@ public record RoomJoinOperation(RoomStore store, UserDirectory users) implements
                 .orElseThrow(() -> new DomainException(ErrorCode.UserDisconnected, "Player is not connected"));
         Room room = store.load(id)
                 .orElseThrow(() -> new DomainException(ErrorCode.RoomNotFound, "No room with id " + id));
+        Optional.of(room)
+                .filter(found -> !found.has(player))
+                .orElseThrow(() -> new DomainException(ErrorCode.AlreadyInRoom, player + " is already in room " + id));
         Room joined = Optional.of(room)
                 .filter(found -> !found.isFull())
                 .map(found -> found.join(player))

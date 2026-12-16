@@ -22,6 +22,10 @@ public record Room(String id, List<String> players) {
         return new Room(id, players);
     }
 
+    public boolean has(String player) {
+        return players.contains(player);
+    }
+
     public boolean isFull() {
         return players.size() == 2;
     }

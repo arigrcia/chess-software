@@ -70,7 +70,9 @@ public class RoomJoinOperationTest {
         store.save(Room.open("room-1", "alice"));
 
         assertThatThrownBy(() -> operation.execute(Map.of("id", "room-1", "player", "alice")::get))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.AlreadyInRoom);
         assertThat(store.load("room-1")).map(Room::players).contains(List.of("alice"));
     }
 }

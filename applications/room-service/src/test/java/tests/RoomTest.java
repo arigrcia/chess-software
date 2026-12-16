@@ -35,6 +35,15 @@ public class RoomTest {
     }
 
     @Test
+    @DisplayName("A room knows which players are in it")
+    void roomShouldKnowItsPlayers() {
+        Room room = Room.open("room-1", "alice");
+
+        assertThat(room.has("alice")).isTrue();
+        assertThat(room.has("bob")).isFalse();
+    }
+
+    @Test
     @DisplayName("A room without players is rejected")
     void roomWithoutOwnerShouldBeRejected() {
         assertThatThrownBy(() -> new Room("room-1", List.of()))
