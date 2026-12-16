@@ -94,6 +94,16 @@ Una sala y su partida comparten el mismo id. Cuando el segundo jugador se une a 
 
 Requisitos: Docker y Java 26. Los scripts compilan con la imagen `maven:3.9-eclipse-temurin-26`, así que no hace falta tener Maven instalado.
 
+Dependencias (las descarga Maven):
+
+| Dependencia | Versión | Uso |
+|---|---|---|
+| JDK | 26 | Lenguaje y Swing para el cliente |
+| Javalin | 7.2.4 | Servidor HTTP de los tres servicios |
+| Gson | 2.15.0 | JSON en ficheros y respuestas |
+| JUnit Jupiter | 6.1.3 | Tests |
+| AssertJ | 3.27.7 | Aserciones de los tests |
+
 ```bash
 bash automation/test.sh              # pasa los tests de los cuatro módulos
 bash automation/start.sh             # compila y arranca los tres servicios
@@ -111,10 +121,10 @@ Los servicios escriben sus logs en `data/logs` y sus datos en `data/users`, `dat
 
 ### Cómo se juega
 
-1. Cada jugador escribe su nombre.
+1. Cada jugador escribe su nombre (solo letras, números, `-` y `_`).
 2. El primero elige **Create room** y comparte el id de sala que aparece.
 3. El segundo elige **Join room** y escribe ese id. El tablero se abre para los dos: quien creó la sala juega con blancas.
-4. Al pulsar una pieza se selecciona y sus destinos legales se pintan en verde. Al pulsar un destino se mueve. Las jugadas ilegales se rechazan indicando el motivo.
+4. Al pulsar una pieza se selecciona y sus destinos legales se pintan en verde. Al pulsar un destino se mueve. Las jugadas ilegales, y las que se intentan fuera de turno, se rechazan indicando el motivo.
 5. **Replay game** pide el id de una partida y la enseña jugada a jugada con ◀ ▶.
 
 ### Mecanismo de conexión
@@ -170,13 +180,13 @@ sequenceDiagram
 
 ## Contrato HTTP
 
-Todos los errores responden con su código de estado y un mensaje en texto plano.
+Todos los errores responden con su código de estado y un mensaje en texto plano. Los datos mal escritos (una casilla `z9`, una jugada `e2`) responden 400.
 
 ### user-service (8081)
 
 | Método | Ruta | Respuesta | Errores |
 |---|---|---|---|
-| POST | `/users?name=alice` | 201, el nombre | 400 MissingData, 409 UserExists |
+| POST | `/users?name=alice` | 201, el nombre | 400 MissingData, 400 InvalidName, 409 UserExists |
 | GET | `/users/{name}` | 200, `true` o `false` (conectado) | 404 UserNotFound |
 | POST | `/users/{name}/connect` | 200 | 404 UserNotFound |
 | POST | `/users/{name}/disconnect` | 200 | 404 UserNotFound |
@@ -186,7 +196,7 @@ Todos los errores responden con su código de estado y un mensaje en texto plano
 | Método | Ruta | Respuesta | Errores |
 |---|---|---|---|
 | POST | `/rooms?player=alice` | 201, el id de la sala | 400 MissingData, 403 UserDisconnected |
-| POST | `/rooms/{id}/players?player=bob` | 200, los jugadores: `alice bob` | 400 MissingData, 403 UserDisconnected, 404 RoomNotFound, 409 RoomFull |
+| POST | `/rooms/{id}/players?player=bob` | 200, los jugadores: `alice bob` | 400 MissingData, 403 UserDisconnected, 404 RoomNotFound, 409 AlreadyInRoom, 409 RoomFull |
 
 ### game-service (8083)
 
@@ -194,7 +204,7 @@ Todos los errores responden con su código de estado y un mensaje en texto plano
 |---|---|---|---|
 | POST | `/games?id=room-1&white=alice&black=bob` | 201, el id de la partida (`id` es opcional) | 400 MissingData, 409 GameExists |
 | GET | `/games/{id}` | 200, JSON con id, jugadores, jugadas, tablero (FEN), turno, estado y fecha | 404 GameNotFound |
-| POST | `/games/{id}/moves?move=e2e4` | 200, todas las jugadas hechas | 400 InvalidMove, 404 GameNotFound |
+| POST | `/games/{id}/moves?move=e2e4&player=alice` | 200, todas las jugadas hechas | 400 MissingData, 400 InvalidMove, 403 NotYourTurn, 404 GameNotFound |
 | GET | `/games/{id}/moves?from=e2` | 200, destinos legales: `e3 e4` | 404 GameNotFound |
 | GET | `/games/{id}/positions` | 200, lista JSON con el tablero (FEN) tras cada jugada | 404 GameNotFound |
 
@@ -290,7 +300,7 @@ Todo el modelo es inmutable: records, copias defensivas y operaciones que devuel
 ## Reglas validadas
 
 - Movimiento de todas las piezas: peón (una o dos casillas, captura en diagonal), caballo, alfil, torre, dama y rey.
-- Turnos: solo mueve el bando al que le toca, y solo sus propias piezas.
+- Turnos: solo mueve el jugador al que le toca (game-service comprueba quién envía la jugada), y solo sus propias piezas.
 - No se pueden capturar piezas propias ni saltar por encima de otras piezas.
 - El rey no puede quedar en jaque: se rechazan las jugadas de piezas clavadas y las que no salen del jaque.
 - El jaque mate y el ahogado terminan la partida.
@@ -298,11 +308,11 @@ Todo el modelo es inmutable: records, copias defensivas y operaciones que devuel
 ## Límites conocidos
 
 - No están implementados el enroque, la captura al paso ni la coronación.
-- game-service comprueba de quién es el turno, pero no qué jugador envía la jugada.
+- No hay contraseñas: cualquiera que escriba el nombre de un jugador puede jugar por él.
 - El cliente pide la partida cada segundo en vez de recibir eventos del servidor.
 
 ## Verificación
 
-- Tests unitarios con JUnit y AssertJ en todos los módulos (240 tests). Los adaptadores HTTP se prueban contra un servidor HTTP falso.
+- Tests unitarios con JUnit y AssertJ en todos los módulos (249 tests). Los adaptadores HTTP se prueban contra un servidor HTTP falso.
 - GitHub Actions ejecuta `automation/test.sh` en cada push.
 - El historial sigue Conventional Commits, y algunos errores se descubrieron primero con un test en rojo y se arreglaron en un commit posterior.
