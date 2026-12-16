@@ -24,6 +24,7 @@ public record UserServer(UserStore store) {
         config.routes.post("/users/{name}/connect", context -> execute(context, new UserConnectOperation(store)));
         config.routes.post("/users/{name}/disconnect", context -> execute(context, new UserDisconnectOperation(store)));
         config.routes.exception(DomainException.class, (error, context) -> context.status(error.code().status()).result(error.getMessage()));
+        config.routes.exception(IllegalArgumentException.class, (error, context) -> context.status(400).result(error.getMessage()));
     }
 
     private void execute(Context context, Operation operation) {

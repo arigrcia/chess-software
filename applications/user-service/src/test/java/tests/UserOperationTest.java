@@ -56,9 +56,13 @@ public class UserOperationTest {
     @DisplayName("Registering a name with symbols or spaces is rejected")
     void registeringNameWithSymbolsShouldBeRejected() {
         assertThatThrownBy(() -> new NewUserOperation(store).execute(Map.of("name", "a/b")::get))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.InvalidName);
         assertThatThrownBy(() -> new NewUserOperation(store).execute(Map.of("name", "ana maria")::get))
-                .isInstanceOf(DomainException.class);
+                .isInstanceOf(DomainException.class)
+                .extracting(error -> ((DomainException) error).code())
+                .isEqualTo(ErrorCode.InvalidName);
     }
 
     @Test
