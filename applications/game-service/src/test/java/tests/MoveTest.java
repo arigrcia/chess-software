@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.model.Move;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class MoveTest {
 
@@ -38,5 +39,13 @@ public class MoveTest {
     @DisplayName("Move is read from origin and destination written together")
     void moveShouldBeReadFromText() {
         assertThat(Move.of("e2e4")).isEqualTo(Move.of("e2", "e4"));
+    }
+
+    @Test
+    @DisplayName("A move that is not four characters long is rejected")
+    void shortMoveShouldBeRejected() {
+        assertThatThrownBy(() -> Move.of("e2"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid move: e2");
     }
 }

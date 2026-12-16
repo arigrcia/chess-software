@@ -28,6 +28,7 @@ public record GameServer(GameStore store) {
         config.routes.get("/games/{id}/moves", context -> execute(context, new LegalMovesOperation(store)));
         config.routes.get("/games/{id}/positions", context -> execute(context, new GamePositionsOperation(store, new FenBoardSerializer(), new GsonViewSerializer())));
         config.routes.exception(DomainException.class, (error, context) -> context.status(error.code().status()).result(error.getMessage()));
+        config.routes.exception(IllegalArgumentException.class, (error, context) -> context.status(400).result(error.getMessage()));
     }
 
     private void execute(Context context, Operation operation) {

@@ -2,6 +2,8 @@ package software.ulpgc.chess.architecture.model;
 
 import software.ulpgc.chess.architecture.model.board.Square;
 
+import java.util.Optional;
+
 public record Move(Square from, Square to) {
 
     public Move {
@@ -34,7 +36,10 @@ public record Move(Square from, Square to) {
     }
 
     public static Move of(String move) {
-        return of(move.substring(0, 2), move.substring(2, 4));
+        return Optional.ofNullable(move)
+                .filter(value -> value.length() == 4)
+                .map(value -> of(value.substring(0, 2), value.substring(2, 4)))
+                .orElseThrow(() -> new IllegalArgumentException("Invalid move: " + move));
     }
 
     @Override
