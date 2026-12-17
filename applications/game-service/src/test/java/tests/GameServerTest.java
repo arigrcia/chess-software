@@ -68,6 +68,14 @@ public class GameServerTest {
     }
 
     @Test
+    @DisplayName("A move sent by the player whose turn it is not answers 403")
+    void postingMoveOutOfTurnShouldAnswerForbidden() throws Exception {
+        String id = post("/games?white=alice&black=bob").body();
+
+        assertThat(post("/games/" + id + "/moves?move=e7e5&player=bob").statusCode()).isEqualTo(403);
+    }
+
+    @Test
     @DisplayName("A badly written move answers 400")
     void postingMalformedMoveShouldAnswerBadRequest() throws Exception {
         String id = post("/games?white=alice&black=bob").body();

@@ -46,6 +46,13 @@ public class UserServerTest {
     }
 
     @Test
+    @DisplayName("Registering a name with symbols answers 400")
+    void postingNameWithSymbolsShouldAnswerBadRequest() throws Exception {
+        assertThat(post("/users?name=a:b").statusCode()).isEqualTo(400);
+        assertThat(post("/users?name=ana%20maria").statusCode()).isEqualTo(400);
+    }
+
+    @Test
     @DisplayName("GET /users/{name} answers true after connecting")
     void connectedUserShouldAnswerTrue() throws Exception {
         post("/users?name=alice");

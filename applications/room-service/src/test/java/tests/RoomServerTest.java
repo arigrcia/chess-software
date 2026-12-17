@@ -64,6 +64,14 @@ public class RoomServerTest {
     }
 
     @Test
+    @DisplayName("Joining your own room answers 409")
+    void joiningOwnRoomShouldAnswerConflict() throws Exception {
+        String id = post("/rooms?player=alice").body();
+
+        assertThat(post("/rooms/" + id + "/players?player=alice").statusCode()).isEqualTo(409);
+    }
+
+    @Test
     @DisplayName("Joining an unknown room answers 404")
     void joiningUnknownRoomShouldAnswerNotFound() throws Exception {
         assertThat(post("/rooms/missing/players?player=bob").statusCode()).isEqualTo(404);
