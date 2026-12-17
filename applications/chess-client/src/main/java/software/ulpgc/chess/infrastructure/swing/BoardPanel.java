@@ -1,6 +1,7 @@
 package software.ulpgc.chess.infrastructure.swing;
 
 import software.ulpgc.chess.architecture.model.MoveSelection;
+import software.ulpgc.chess.architecture.model.Orientation;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 
 import javax.swing.JOptionPane;
@@ -19,7 +20,8 @@ public class BoardPanel extends BoardView {
     private MoveSelection selection = MoveSelection.EMPTY;
     private List<String> destinations = List.of();
 
-    public BoardPanel(GameGateway gateway, String game, String player, GameMonitor monitor) {
+    public BoardPanel(GameGateway gateway, String game, String player, Orientation orientation, GameMonitor monitor) {
+        super(orientation);
         this.gateway = gateway;
         this.game = game;
         this.player = player;
@@ -28,7 +30,7 @@ public class BoardPanel extends BoardView {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
-                select(event.getX() / SQUARE, event.getY() / SQUARE);
+                select(orientation().orient(event.getX() / SQUARE), orientation().orient(event.getY() / SQUARE));
             }
         });
     }

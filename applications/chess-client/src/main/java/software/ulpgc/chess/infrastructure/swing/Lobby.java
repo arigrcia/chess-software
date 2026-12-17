@@ -1,5 +1,6 @@
 package software.ulpgc.chess.infrastructure.swing;
 
+import software.ulpgc.chess.architecture.model.Orientation;
 import software.ulpgc.chess.architecture.ports.GameGateway;
 import software.ulpgc.chess.architecture.ports.RoomGateway;
 import software.ulpgc.chess.architecture.ports.UserGateway;
@@ -57,7 +58,7 @@ public class Lobby {
                 .ifPresent(game -> {
                     timer.stop();
                     waiting.dispose();
-                    play(game, name);
+                    play(game, name, Orientation.White);
                 }));
         timer.start();
         waiting.setVisible(true);
@@ -67,7 +68,7 @@ public class Lobby {
         ask("Room id").ifPresent(room -> {
             List<String> players = rooms.join(room, name);
             games.create(room, players.getFirst(), players.getLast());
-            play(room, name);
+            play(room, name, Orientation.Black);
         });
     }
 
@@ -75,8 +76,8 @@ public class Lobby {
         ask("Game id").ifPresent(game -> attempt(() -> show(new ReplayFrame(games, game), name)));
     }
 
-    private void play(String game, String name) {
-        show(new ChessFrame(games, game, name), name);
+    private void play(String game, String name, Orientation orientation) {
+        show(new ChessFrame(games, game, name, orientation), name);
     }
 
     private void show(JFrame frame, String name) {

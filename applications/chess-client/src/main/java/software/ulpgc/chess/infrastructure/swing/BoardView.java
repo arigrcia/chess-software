@@ -1,6 +1,7 @@
 package software.ulpgc.chess.infrastructure.swing;
 
 import software.ulpgc.chess.architecture.model.BoardLayout;
+import software.ulpgc.chess.architecture.model.Orientation;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -19,9 +20,15 @@ public class BoardView extends JPanel {
     private static final Font PIECES = new Font("Segoe UI Symbol", Font.PLAIN, 48);
     private static final String LETTERS = "KQRBNPkqrbnp";
     private static final String SYMBOLS = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
+    private final Orientation orientation;
     private BoardLayout layout = BoardLayout.INITIAL;
 
     public BoardView() {
+        this(Orientation.White);
+    }
+
+    public BoardView(Orientation orientation) {
+        this.orientation = orientation;
         setPreferredSize(new Dimension(8 * SQUARE, 8 * SQUARE));
     }
 
@@ -32,6 +39,10 @@ public class BoardView extends JPanel {
 
     protected BoardLayout board() {
         return layout;
+    }
+
+    protected Orientation orientation() {
+        return orientation;
     }
 
     protected Color colorOf(int column, int row) {
@@ -46,18 +57,20 @@ public class BoardView extends JPanel {
         IntStream.range(0, 64).forEach(index -> paintSquare(graphics, index % 8, index / 8));
     }
 
-    private void paintSquare(Graphics graphics, int column, int row) {
+    private void paintSquare(Graphics graphics, int x, int y) {
+        int column = orientation.orient(x);
+        int row = orientation.orient(y);
         graphics.setColor(colorOf(column, row));
-        graphics.fillRect(column * SQUARE, row * SQUARE, SQUARE, SQUARE);
-        layout.pieceAt(column, row).ifPresent(piece -> paintPiece(graphics, piece, column, row));
+        graphics.fillRect(x * SQUARE, y * SQUARE, SQUARE, SQUARE);
+        layout.pieceAt(column, row).ifPresent(piece -> paintPiece(graphics, piece, x, y));
     }
 
-    private void paintPiece(Graphics graphics, char piece, int column, int row) {
+    private void paintPiece(Graphics graphics, char piece, int x, int y) {
         String symbol = String.valueOf(SYMBOLS.charAt(LETTERS.indexOf(piece)));
         FontMetrics metrics = graphics.getFontMetrics();
         graphics.setColor(Color.BLACK);
         graphics.drawString(symbol,
-                column * SQUARE + (SQUARE - metrics.stringWidth(symbol)) / 2,
-                row * SQUARE + (SQUARE + metrics.getAscent() - metrics.getDescent()) / 2);
+                x * SQUARE + (SQUARE - metrics.stringWidth(symbol)) / 2,
+                y * SQUARE + (SQUARE + metrics.getAscent() - metrics.getDescent()) / 2);
     }
 }
