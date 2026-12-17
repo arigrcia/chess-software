@@ -142,6 +142,7 @@ sequenceDiagram
     actor Bob
 
     Alice->>ClientA: nombre y Create room
+    ClientA->>Users: POST /users?name=alice
     ClientA->>Users: POST /users/alice/connect
     ClientA->>Rooms: POST /rooms?player=alice
     Rooms->>Users: GET /users/alice
@@ -151,6 +152,7 @@ sequenceDiagram
         Games-->>ClientA: 404 GameNotFound
     end
     Bob->>ClientB: nombre, Join room y room-1
+    ClientB->>Users: POST /users?name=bob
     ClientB->>Users: POST /users/bob/connect
     ClientB->>Rooms: POST /rooms/room-1/players?player=bob
     Rooms-->>ClientB: 200 alice bob
@@ -159,7 +161,7 @@ sequenceDiagram
     ClientA->>Games: GET /games/room-1
     Games-->>ClientA: 200 partida
     Alice->>ClientA: pulsa e2 y e4
-    ClientA->>Games: POST /games/room-1/moves?move=e2e4
+    ClientA->>Games: POST /games/room-1/moves?move=e2e4&player=alice
     ClientB->>Games: GET /games/room-1
     Games-->>ClientB: 200 tablero tras e2e4
 ```
