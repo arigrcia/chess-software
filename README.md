@@ -68,7 +68,7 @@ classDiagram
         <<interface>>
         create(id, white, black) String
         load(id) GameState
-        play(id, move)
+        play(id, player, move)
         destinations(id, from) List
         positions(id) List
     }
@@ -92,7 +92,7 @@ Una sala y su partida comparten el mismo id. Cuando el segundo jugador se une a 
 
 ### Con los scripts de automatización
 
-Requisitos: Docker y Java 26. Los scripts compilan con la imagen `maven:3.9-eclipse-temurin-26`, así que no hace falta tener Maven instalado.
+Requisitos: Docker y Java 26. Los scripts compilan con la imagen `mirror.gcr.io/library/maven:3.9-eclipse-temurin-26` (la imagen oficial de Maven servida desde el mirror de Google, para no depender del límite de descargas de Docker Hub), así que no hace falta tener Maven instalado.
 
 Dependencias (las descarga Maven):
 
@@ -123,7 +123,7 @@ Los servicios escriben sus logs en `data/logs` y sus datos en `data/users`, `dat
 
 1. Cada jugador escribe su nombre (solo letras, números, `-` y `_`).
 2. El primero elige **Create room** y comparte el id de sala que aparece.
-3. El segundo elige **Join room** y escribe ese id. El tablero se abre para los dos: quien creó la sala juega con blancas.
+3. El segundo elige **Join room** y escribe ese id. El tablero se abre para los dos: quien creó la sala juega con blancas y quien se unió, con negras. Cada jugador ve sus piezas en la parte de abajo.
 4. Al pulsar una pieza se selecciona y sus destinos legales se pintan en verde. Al pulsar un destino se mueve. Las jugadas ilegales, y las que se intentan fuera de turno, se rechazan indicando el motivo.
 5. **Replay game** pide el id de una partida y la enseña jugada a jugada con ◀ ▶.
 
@@ -295,6 +295,7 @@ Todo el modelo es inmutable: records, copias defensivas y operaciones que devuel
 ## Ideas propias
 
 - **Destinos legales.** Al seleccionar una pieza, el cliente pregunta a game-service sus jugadas legales y pinta los destinos en verde.
+- **Tablero girado.** El jugador de negras ve el tablero desde su lado. `Orientation` traduce cada posición de la pantalla a una casilla (igual para blancas, `7 - i` para negras), tanto al pintar como al hacer clic.
 - **Repetición.** Cualquier partida guardada se puede volver a ver jugada a jugada desde el menú inicial.
 
 ## Reglas validadas
@@ -313,6 +314,6 @@ Todo el modelo es inmutable: records, copias defensivas y operaciones que devuel
 
 ## Verificación
 
-- Tests unitarios con JUnit y AssertJ en todos los módulos (249 tests). Los adaptadores HTTP se prueban contra un servidor HTTP falso.
+- Tests unitarios con JUnit y AssertJ en todos los módulos (255 tests). Los adaptadores HTTP se prueban contra un servidor HTTP falso.
 - GitHub Actions ejecuta `automation/test.sh` en cada push.
 - El historial sigue Conventional Commits, y algunos errores se descubrieron primero con un test en rojo y se arreglaron en un commit posterior.
