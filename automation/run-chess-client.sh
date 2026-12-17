@@ -15,7 +15,7 @@ docker run --rm \
     -v "$PROJECT":/project \
     -v chess-software-maven-repository:/root/.m2 \
     -w /project/applications/chess-client \
-    maven:3.9-eclipse-temurin-26 \
+    mirror.gcr.io/library/maven:3.9-eclipse-temurin-26 \
     mvn -B -q package -DskipTests dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/dependency
 
 echo "==> Starting chess-client"

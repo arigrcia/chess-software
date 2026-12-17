@@ -13,7 +13,7 @@ for module in applications/*/; do
         -v "$PROJECT":/project \
         -v chess-software-maven-repository:/root/.m2 \
         -w "/project/applications/$name" \
-        maven:3.9-eclipse-temurin-26 \
+        mirror.gcr.io/library/maven:3.9-eclipse-temurin-26 \
         mvn -B test || failed+=("$name")
 done
 
