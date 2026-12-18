@@ -13,7 +13,7 @@ El sistema está formado por tres servicios backend independientes y un cliente 
 | game-service | `applications/game-service` | 8083 | Crea partidas, valida las jugadas con las reglas del ajedrez y las guarda |
 | chess-client | `applications/chess-client` | — | Cliente de escritorio Swing que usan los jugadores |
 
-Cada módulo es un proyecto Maven independiente con la misma estructura:
+Cada módulo es un proyecto Maven independiente con la misma estructura (chess-client no tiene `domain` ni `operations`, porque las reglas y las acciones están en los servicios):
 
 ```
 software.ulpgc.chess
@@ -118,6 +118,19 @@ Los servicios escriben sus logs en `data/logs` y sus datos en `data/users`, `dat
 1. Abrir la carpeta `chess-software` y añadir los cuatro `pom.xml` de `applications` como proyectos Maven.
 2. Ejecutar `software.ulpgc.chess.infrastructure.Main` de user-service, room-service y game-service.
 3. Ejecutar `software.ulpgc.chess.infrastructure.Main` de chess-client dos veces (permitiendo varias instancias en la configuración de ejecución).
+
+### Configuración
+
+Cada módulo lee sus puertos y direcciones de `src/main/resources/configuration.json`, sin valores fijos en el código:
+
+| Módulo | Configuración |
+|---|---|
+| user-service | `port` 8081, `folder` `data/users` |
+| room-service | `port` 8082, `folder` `data/rooms`, `users` (dirección de user-service) |
+| game-service | `port` 8083, `folder` `data/games` |
+| chess-client | `users`, `rooms` y `games` (direcciones de los tres servicios) |
+
+No hace falta instalar ninguna base de datos: cada servicio guarda ficheros JSON en su carpeta, que se crea sola. Los puertos 8081, 8082 y 8083 tienen que estar libres.
 
 ### Cómo se juega
 
@@ -294,11 +307,25 @@ classDiagram
 
 Todo el modelo es inmutable: records, copias defensivas y operaciones que devuelven objetos nuevos.
 
+## Diseño de chess-client
+
+El cliente aplica una arquitectura hexagonal ligera: la ventana es el adaptador de entrada, la interacción está en un modelo sin Swing ni HTTP, y los servicios se alcanzan a través de puertos.
+
+| Parte | Clases |
+|---|---|
+| Interfaz (adaptador de entrada) | `Lobby`, `ChessFrame`, `BoardPanel`, `BoardView`, `ReplayFrame`, `GameMonitor` |
+| Interacción (modelo) | `MoveSelection` convierte dos clics en una jugada, `Replay` recorre una partida, `Orientation` gira el tablero, `BoardLayout` y `GameState` guardan lo que se ve |
+| Puertos de servicio | `UserGateway`, `RoomGateway`, `GameGateway` |
+| Adaptadores de comunicación | `HttpUserGateway`, `HttpRoomGateway`, `HttpGameGateway` |
+| Doble de prueba | `MockGameGateway` sustituye a `HttpGameGateway` en los tests de `GameMonitor`, sin servidor y sin cambiar `GameMonitor` |
+
+La interfaz nunca construye peticiones HTTP: solo llama a los puertos, y `Main` decide qué adaptador usar.
+
 ## Ideas propias
 
-- **Destinos legales.** Al seleccionar una pieza, el cliente pregunta a game-service sus jugadas legales y pinta los destinos en verde.
-- **Tablero girado.** El jugador de negras ve el tablero desde su lado. `Orientation` traduce cada posición de la pantalla a una casilla (igual para blancas, `7 - i` para negras), tanto al pintar como al hacer clic.
-- **Repetición.** Cualquier partida guardada se puede volver a ver jugada a jugada desde el menú inicial.
+- **Destinos legales.** Al seleccionar una pieza, el cliente pregunta a game-service sus jugadas legales y pinta los destinos en verde. Ayuda a quien está aprendiendo y evita jugadas rechazadas, sin copiar las reglas en el cliente: siguen estando solo en el servidor.
+- **Tablero girado.** El jugador de negras ve el tablero desde su lado. `Orientation` traduce cada posición de la pantalla a una casilla (igual para blancas, `7 - i` para negras), tanto al pintar como al hacer clic. Cada jugador ve la partida como en un tablero real, y encaja con un sistema en el que cada uno juega desde su propia ventana.
+- **Repetición.** Cualquier partida guardada se puede volver a ver jugada a jugada desde el menú inicial. Aprovecha que el sistema ya guarda todas las jugadas y convierte el registro en algo útil para repasar una partida.
 
 ## Reglas validadas
 
@@ -313,9 +340,26 @@ Todo el modelo es inmutable: records, copias defensivas y operaciones que devuel
 - No están implementados el enroque, la captura al paso ni la coronación.
 - No hay contraseñas: cualquiera que escriba el nombre de un jugador puede jugar por él.
 - El cliente pide la partida cada segundo en vez de recibir eventos del servidor.
+- Los datos se guardan en ficheros, sin base de datos ni copias de seguridad.
+- Dos peticiones simultáneas sobre la misma sala o partida no están sincronizadas: se guardaría la última.
 
 ## Verificación
 
 - Tests unitarios con JUnit y AssertJ en todos los módulos (255 tests). Los adaptadores HTTP se prueban contra un servidor HTTP falso.
 - GitHub Actions ejecuta `automation/test.sh` en cada push.
 - El historial sigue Conventional Commits, y algunos errores se descubrieron primero con un test en rojo y se arreglaron en un commit posterior.
+
+Además de los tests, se ha comprobado el sistema completo desde una copia limpia del repositorio, con los tres servicios en marcha:
+
+| Comprobación | Resultado |
+|---|---|
+| Dos usuarios se conectan, uno abre una sala y el otro se une | 201 con el id de la sala y 200 `alice bob` |
+| Un usuario sin conectar abre una sala | 403 `alice is not connected` |
+| Un tercer jugador intenta unirse | 409, sala llena |
+| Jugada ilegal `e2e5` | 400 `Illegal move e2 -> e5` |
+| Jugada fuera de turno | 403 `It is not the turn of bob` |
+| Jugada mal escrita `e2` | 400 `Invalid move: e2` |
+| Partida que no existe | 404 `No game with id nope` |
+| Reiniciar los servicios a mitad de partida | La partida se conserva y se puede seguir jugando |
+| Mate del loco (`f2f3 e7e5 g2g4 d8h4`) | Estado `Checkmate` y no se admiten más jugadas |
+| Consultar el histórico de la partida | 200 con el tablero después de cada jugada |
